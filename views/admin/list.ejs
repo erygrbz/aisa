@@ -1,0 +1,44 @@
+<%- include('_top', { pageTitle: A.L(def.label), crumbs: [[A.t('content'), '/admin/pages'], [A.L(def.label)]] }) %>
+<%
+  const { t, L } = A;
+  const manual = def.order === 'manual';
+  const lvMap = Object.fromEntries(LV.map(l => [l.key, l]));
+  const cell = (it, k) => {
+    const v = it[k];
+    if (k === 'date') return esc(fmtDate(v, 'short'));
+    if (k === 'letter') { const l = lvMap[it.key] || {}; return `<span class="lvl-letter" style="--k:${esc(l.color || it.color || '#7D7062')}${l.light_bg ? ';color:#26211D' : ''}">${esc(v)}</span>`; }
+    if (k === 'category' && def.columns.some(c => c[0] === 'category')) return v ? `<span class="pill">${esc(v)}</span>` : '';
+    if (Array.isArray(v)) return esc(v.join(', '));
+    return esc(String(v == null ? '' : v).replace(/\*/g, '').replace(/\n/g, ' ').slice(0, 120));
+  };
+%>
+<div class="ph-h"><div><h1><%= L(def.label) %></h1><% if (def.help) { %><p><%= L(def.help) %></p><% } %></div>
+  <div class="acts"><% if (!def.fixed) { %><a class="b d" href="/admin/c/<%= type %>/new">+ <%= t('add_new') %></a><% } %></div></div>
+<% if (A.query && A.query.deleted) { %><div class="flash ok"><%= t('deleted') %></div><% } %>
+<div class="toolbar"><input class="search" type="search" placeholder="<%= t('search') %>" data-filter-rows="#tbl"><span style="color:var(--taupe);font-size:13px"><%= items.length %> <%= t('items') %></span><% if (manual && items.length > 1) { %><span style="color:var(--taupe);font-size:12.5px">· <%= t('drag_sort') %></span><% } %></div>
+<div class="tbl-wrap">
+<% if (!items.length) { %><div class="empty"><%= t('no_items') %><% if (!def.fixed) { %><br><br><a class="b d" href="/admin/c/<%= type %>/new">+ <%= t('add_new') %></a><% } %></div><% } else { %>
+<table class="tbl resp" id="tbl">
+  <thead><tr><% if (manual) { %><th class="h"></th><% } %><% def.columns.forEach(c => { %><th><%= L(c[1]) %></th><% }) %><% if (def.statusable) { %><th><%= t('status') %></th><% } %><th style="text-align:right"><%= t('actions') %></th></tr></thead>
+  <tbody <% if (manual) { %>data-sortable="/admin/c/<%= type %>/reorder"<% } %>>
+  <% items.forEach(it => { const url = `/admin/c/${type}/${it._id}`; const pv = def.preview ? def.preview(it) : ''; %>
+    <tr data-id="<%= it._id %>" data-href="<%= url %>" class="rowlink" <% if (manual) { %>draggable="true"<% } %>>
+      <% if (manual) { %><td class="h" title="<%= t('drag_sort') %>">⋮⋮</td><% } %>
+      <% def.columns.forEach((c, i) => { %><td class="<%= i === 0 || c[0] === def.titleKey ? 't' : 'muted' %>"><%- cell(it, c[0]) %></td><% }) %>
+      <% if (def.statusable) { %><td><span class="pill <%= it._status === 'draft' ? 'draft' : 'ok' %>"><%= it._status === 'draft' ? t('draft') : t('published') %></span></td><% } %>
+      <td class="acts-c"><div class="acts">
+        <% if (manual) { %><button type="button" class="b sm ic" data-move="up" title="<%= t('move_up') %>">↑</button><button type="button" class="b sm ic" data-move="down" title="<%= t('move_down') %>">↓</button><% } %>
+        <a class="b sm" href="<%= url %>"><%= t('edit') %></a>
+        <% if (pv && it._status !== 'draft') { %><a class="b sm" href="<%= pv %>" target="_blank" title="<%= t('preview') %>">↗</a><% } %>
+        <% if (!def.fixed) { %>
+        <form method="post" action="<%= url %>/duplicate"><input type="hidden" name="_csrf" value="<%= A.csrf %>"><button class="b sm ic" title="<%= t('duplicate') %>">⧉</button></form>
+        <form method="post" action="<%= url %>/delete" data-confirm="<%= t('confirm_delete') %>"><input type="hidden" name="_csrf" value="<%= A.csrf %>"><button class="b sm ic dl" title="<%= t('delete') %>">✕</button></form>
+        <% } %>
+      </div></td>
+    </tr>
+  <% }) %>
+  </tbody>
+</table>
+<% } %>
+</div>
+<%- include('_bottom') %>

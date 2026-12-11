@@ -1,0 +1,9 @@
+    </main>
+  </div>
+</div>
+<div class="toast" id="toast" role="status" aria-live="polite"></div>
+<script>window.ADMIN = <%- JSON.stringify({ lang: A.lang, csrf: A.csrf, T: A.dict }).replace(/</g, '\\u003c') %>;</script>
+<script src="/admin/admin.js?v=<%= A.assetV %>"></script>
+<% if (typeof scripts !== 'undefined') { scripts.forEach(s => { %><script src="/admin/<%= s %>.js?v=<%= A.assetV %>"></script><% }) } %>
+</body>
+</html>

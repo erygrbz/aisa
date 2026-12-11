@@ -1,0 +1,14 @@
+<%- include('../partials/top') %>
+<main class="demo on" id="d2">
+  <section class="a2-hero"><div class="wrap"><nav class="bc"><a href="/">Home</a><i>/</i><span><%= plain(title) %></span></nav>
+    <div class="g"><div><h1><%- em(P.hero.title) %></h1><p style="color:rgba(247,243,238,.7);margin-top:20px;max-width:440px;line-height:1.7"><%= P.hero.text %></p></div><div class="a2-next" id="a2Next"></div></div></div></section>
+  <div class="a2-bar"><div class="wrap"><div class="chips" data-chips="2"></div><div class="cats" data-cats="2"></div></div></div>
+  <div class="wrap a2-list"><div id="a2L"></div>
+    <% const SB = P.subscribe || {}; if (SB.show !== false) { const feed = absUrl('/events.ics').replace(/^https?:/, 'webcal:'); %>
+    <div class="a2-sub"><div><span class="eyebrow"><%= SB.eyebrow %></span><h4 style="margin-top:8px"><%= SB.title %></h4></div><div style="display:flex;gap:10px;flex-wrap:wrap"><a href="https://calendar.google.com/calendar/r?cid=<%= encodeURIComponent(feed) %>" target="_blank" rel="noopener" class="btn d">Google Calendar</a><a href="<%= feed %>" class="btn o" style="color:var(--ink);border-color:var(--stone)">Apple / Outlook</a></div></div>
+    <% } %>
+  </div>
+</main>
+<div class="dr" id="dr"><div class="bk" data-x></div><div class="pn" id="drP"></div></div>
+<div class="toast" id="toast"></div>
+<%- include('../partials/bottom') %>

@@ -1,0 +1,120 @@
+<%
+  const T = (tr, en) => A.L({ tr, en });
+  const n = v => Number(v || 0).toLocaleString('tr-TR');
+  const LN = { tr: 'Türkçe', ru: 'Русский', uk: 'Українська', de: 'Deutsch', en: 'English', ar: 'العربية', fa: 'فارسی', pl: 'Polski' };
+  const pct = (a, b) => (+b ? (a * 100 / b).toFixed(1).replace('.0', '') : '0');
+  const days = []; const dm = Object.fromEntries(daily.map(r => [String(r.day).slice(0, 10), r]));
+  for (let i = 29; i >= 0; i--) { const t = new Date(Date.now() - i * 864e5); const k = t.getFullYear() + '-' + String(t.getMonth() + 1).padStart(2, '0') + '-' + String(t.getDate()).padStart(2, '0'); const r = dm[k] || {}; days.push({ k, v: +r.v || 0, l: +r.l || 0 }); }
+  const vmax = Math.max(4, ...days.map(d => d.v));
+  const sum = (o, k) => Object.values(o).reduce((a, x) => a + (x[k] || 0), 0);
+  const V30 = sum(st30, 'v'), L30 = sum(st30, 'l');
+%>
+<%- include('_top', { pageTitle: T('Landing sayfaları', 'Landing pages'), crumbs: [['Landing page'], [T('Landing sayfaları', 'Landing pages')]] }) %>
+<style>
+.lp-k{display:grid;grid-template-columns:repeat(4,minmax(0,1fr));gap:12px;margin-bottom:16px}
+.lp-c{background:var(--white);border:1px solid var(--stone);border-radius:18px;padding:20px 22px;margin-bottom:16px}
+.lp-c h3{font-size:15px;font-weight:600;margin-bottom:12px;display:flex;justify-content:space-between;gap:10px}
+.lp-c h3 small{font-weight:400;color:var(--taupe-d);font-size:12.5px}
+.lp-ch svg{width:100%;height:auto;display:block}
+.lp-ch text{font-size:11px;fill:#8A7F73;font-family:var(--sans)}
+.lg{display:flex;gap:16px;font-size:12.5px;color:var(--taupe-d);margin-bottom:6px}
+.lg i{display:inline-block;width:10px;height:10px;border-radius:3px;margin-right:6px;vertical-align:-1px}
+.lp-row td{vertical-align:middle}
+.lp-url{display:flex;align-items:center;gap:6px;flex-wrap:wrap}
+.lp-url code{font-size:13px;background:var(--cream);border-radius:8px;padding:4px 8px;word-break:break-all}
+.lp-url button{font-size:12px;text-decoration:underline;color:var(--taupe-d)}
+.lp-num b{display:block;font-size:16px}
+.lp-num small{color:var(--taupe);font-size:11.5px}
+.lp-acts{display:flex;gap:6px;flex-wrap:wrap;justify-content:flex-end}
+.lp-acts form{display:inline}
+.lng{display:inline-block;font-size:11.5px;font-weight:600;border-radius:10px;padding:2px 8px;background:var(--sand);margin-left:6px;vertical-align:1px}
+.ub{display:grid;grid-template-columns:1.2fr 1fr 1fr 1fr;gap:10px;align-items:end}
+.ub label{font-size:12.5px;color:var(--taupe-d);display:block;margin-bottom:4px}
+.ub select,.ub input{width:100%;height:42px;border:1px solid var(--stone);border-radius:12px;padding:0 12px;background:var(--white)}
+.ub-out{display:flex;gap:8px;margin-top:12px;align-items:center}
+.ub-out input{flex:1;height:44px;border:1px solid var(--stone);border-radius:12px;padding:0 12px;background:var(--cream);font-size:13px}
+.help{color:var(--taupe-d);font-size:13px;line-height:1.6}
+.help ol{margin:6px 0 0 18px}
+@media (max-width:1000px){.lp-k{grid-template-columns:1fr 1fr}.ub{grid-template-columns:1fr 1fr}}
+</style>
+<div class="ph-h"><div><h1><%= T('Landing sayfaları', 'Landing pages') %></h1><p><%= T('Reklamlar için tek sayfalık kampüs davetiyeleri. Siteden link verilmez, arama motorlarına kapalıdır; gelen talepler CRM\'e "Landing" kaynağıyla düşer.', 'Single-page campus invitations for ads. Not linked from the site and not indexed; requests arrive in the CRM with the source "Landing".') %></p></div>
+  <div class="acts"><a class="b" href="/admin/crm?src=landing"><%= T('Landing talepleri (CRM)', 'Landing requests (CRM)') %></a><form method="post" action="/admin/landing/new" style="display:inline"><input type="hidden" name="_csrf" value="<%= A.csrf %>"><button class="b d">＋ <%= T('Yeni landing (TR şablonundan)', 'New landing (from TR template)') %></button></form></div></div>
+<% if (A.query.deleted) { %><div class="flash ok"><%= A.t('deleted') %></div><% } %>
+
+<div class="lp-k">
+  <div class="stat" style="--k:var(--oo)"><b><%= n(V30) %></b><span><%= T('Ziyaret (30 gün)', 'Visits (30 days)') %></span><small><%= T('Son 7 gün', 'Last 7 days') %>: <%= n(sum(st7, 'v')) %></small></div>
+  <a class="stat" href="/admin/crm?src=landing" style="--k:var(--lise)"><b><%= n(L30) %></b><span><%= T('Ziyaret talebi (30 gün)', 'Visit requests (30 days)') %></span><small><%= T('Son 7 gün', 'Last 7 days') %>: <%= n(sum(st7, 'l')) %></small></a>
+  <div class="stat" style="--k:var(--ilk)"><b>%<%= pct(L30, V30) %></b><span><%= T('Dönüşüm oranı', 'Conversion rate') %></span><small><%= T('talep / ziyaret', 'requests / visits') %></small></div>
+  <div class="stat" style="--k:var(--orta)"><b><%= n(sum(total, 'e')) %></b><span><%= T('Kayıt oldu', 'Enrolled') %></span><small><%= T('Landing\'den gelen, CRM\'de "Kayıt oldu" aşamasındakiler', 'Landing leads at "Enrolled" in the CRM') %></small></div>
+</div>
+
+<div class="lp-c">
+  <h3><%= T('Son 30 gün', 'Last 30 days') %><small><%= T('Panel kullanıcılarının ve botların ziyaretleri sayılmaz', 'Admin and bot visits are not counted') %></small></h3>
+  <div class="lg"><span><i style="background:#9CCDEB"></i><%= T('Ziyaret', 'Visits') %></span><span><i style="background:#40A54A"></i><%= T('Talep', 'Requests') %></span></div>
+  <div class="lp-ch"><svg viewBox="0 0 900 150" role="img" aria-label="<%= T('Günlük ziyaret ve talep', 'Daily visits and requests') %>">
+    <% days.forEach((d, i) => { const x = 20 + i * 29, h = d.v / vmax * 110, hl = d.l / vmax * 110; %>
+      <g><title><%= d.k %> · <%= T('ziyaret', 'visits') %> <%= d.v %> · <%= T('talep', 'requests') %> <%= d.l %></title>
+      <% if (d.v) { %><rect x="<%= x %>" y="<%= 120 - h %>" width="22" height="<%= h %>" rx="3" fill="#9CCDEB"/><% } %>
+      <% if (d.l) { %><rect x="<%= x + 5 %>" y="<%= 120 - Math.max(hl, 4) %>" width="12" height="<%= Math.max(hl, 4) %>" rx="2" fill="#40A54A"/><% } %></g>
+      <% if (i % 5 === 0 || i === 29) { %><text x="<%= x + 11 %>" y="140" text-anchor="middle"><%= d.k.slice(8, 10) %>.<%= d.k.slice(5, 7) %></text><% } %>
+    <% }) %>
+    <line x1="16" x2="890" y1="120.5" y2="120.5" stroke="#D9CFC3"/>
+  </svg></div>
+</div>
+
+<div class="tbl-wrap" style="margin-bottom:16px">
+<% if (!items.length) { %><div class="empty"><%= T('Henüz landing sayfası yok.', 'No landing pages yet.') %></div><% } else { %>
+<table class="tbl resp">
+  <thead><tr><th><%= T('Sayfa', 'Page') %></th><th><%= T('Adres', 'Address') %></th><th><%= T('30 gün', '30 days') %></th><th><%= T('Toplam talep', 'Total requests') %></th><th></th></tr></thead>
+  <tbody>
+  <% items.forEach(it => { const s = st30[it._slug] || {}; const tt = total[it._slug] || {}; const url = base + '/' + it._slug; %>
+    <tr class="lp-row">
+      <td><a class="t" href="/admin/c/landings/<%= it._id %>" style="font-weight:600"><%= it.name || it._slug %></a><span class="lng"><%= LN[it.lang] || it.lang %></span>
+        <div><span class="pill <%= it._status === 'published' ? 'ok' : 'draft' %>" style="margin-top:6px"><%= it._status === 'published' ? T('Yayında', 'Live') : T('Taslak', 'Draft') %></span></div></td>
+      <td><div class="lp-url"><code><%= url.replace(/^https?:\/\//, '') %></code><button type="button" data-copy="<%= url %>"><%= T('Kopyala', 'Copy') %></button></div></td>
+      <td class="lp-num"><b><%= n(s.v) %> / <%= n(s.l) %></b><small><%= T('ziyaret / talep', 'visits / requests') %> · %<%= pct(s.l || 0, s.v || 0) %></small></td>
+      <td class="lp-num"><b><%= n(tt.n) %></b><small><a class="lnk" href="/admin/crm?src=landing:<%= it._slug %>"><%= T('CRM\'de gör', 'See in CRM') %></a></small></td>
+      <td><div class="lp-acts">
+        <a class="b sm" href="/<%= it._slug %>" target="_blank"><%= T('Aç', 'Open') %> ↗</a>
+        <a class="b sm" href="/admin/c/landings/<%= it._id %>"><%= A.t('edit') %></a>
+        <form method="post" action="/admin/c/landings/<%= it._id %>/duplicate"><input type="hidden" name="_csrf" value="<%= A.csrf %>"><button class="b sm" title="<%= T('Başka bir dil için kopyala', 'Duplicate for another language') %>">⧉ <%= T('Kopyala', 'Duplicate') %></button></form>
+        <form method="post" action="/admin/c/landings/<%= it._id %>/delete" data-confirm="<%= T('“' + (it.name || it._slug) + '” landing sayfası kalıcı olarak silinsin mi? Adresi (/' + it._slug + ') çalışmayı bırakır; gelen talepler CRM\'de kalır.', 'Delete the landing page “' + (it.name || it._slug) + '” permanently? Its address (/' + it._slug + ') will stop working; requests stay in the CRM.') %>"><input type="hidden" name="_csrf" value="<%= A.csrf %>"><button class="b sm dl" title="<%= T('Sil', 'Delete') %>">🗑 <%= T('Sil', 'Delete') %></button></form>
+      </div></td>
+    </tr>
+  <% }) %>
+  </tbody>
+</table>
+<% } %>
+</div>
+
+<div class="lp-c">
+  <h3><%= T('Reklam linki oluşturucu', 'Ad link builder') %><small><%= T('Hangi reklamın talep getirdiğini CRM\'de görmek için', 'To see which ad brought each request in the CRM') %></small></h3>
+  <div class="ub">
+    <div><label for="ubL"><%= T('Sayfa', 'Page') %></label><select id="ubL"><% items.forEach(it => { %><option value="<%= base %>/<%= it._slug %>">/<%= it._slug %> · <%= LN[it.lang] || it.lang %></option><% }) %></select></div>
+    <div><label for="ubS"><%= T('Kaynak', 'Source') %></label><select id="ubS"><option>instagram</option><option>facebook</option><option>google</option><option>yandex</option><option>vk</option><option>telegram</option><option>tiktok</option></select></div>
+    <div><label for="ubM"><%= T('Tür', 'Medium') %></label><select id="ubM"><option>paid_social</option><option>cpc</option><option>story</option><option>display</option><option>influencer</option></select></div>
+    <div><label for="ubC"><%= T('Kampanya adı', 'Campaign') %></label><input id="ubC" value="kampus-ziyareti" maxlength="60"></div>
+  </div>
+  <div class="ub-out"><input id="ubOut" readonly aria-label="<%= T('Reklam linki', 'Ad link') %>"><button type="button" class="b d" id="ubCopy"><%= T('Kopyala', 'Copy') %></button></div>
+</div>
+
+<div class="lp-c help">
+  <h3><%= T('Yeni dilde sayfa nasıl açılır?', 'How do I add a page in a new language?') %></h3>
+  <ol>
+    <li><%= T('Türkçe sayfanın yanındaki "Kopyala"ya basın. Kopya taslak olarak açılır.', 'Press "Duplicate" next to the Turkish page. The copy opens as a draft.') %></li>
+    <li><%= T('Sağdaki "Adres (URL)" alanını değiştirin, ör. invitede → alanadi.com/invitede. "Sayfanın dili"ni seçin.', 'Change the "Address (URL)", e.g. invitede → domain.com/invitede, and choose the page language.') %></li>
+    <li><%= T('Sekmelerdeki metinleri çevirin (Davetiye, Form, Teşekkür, Sayfa bölümleri). Günler ve aylar seçilen dilde otomatik yazılır.', 'Translate the texts in the tabs. Day and month names follow the chosen language automatically.') %></li>
+    <li><%= T('Durumu "Yayında" yapıp kaydedin. Taslakken sayfayı yalnızca panelde oturum açmış kişiler görebilir.', 'Set the status to "Published" and save. While it is a draft only signed-in admins can see it.') %></li>
+  </ol>
+</div>
+<script>
+(function(){
+function copy(t,b){(navigator.clipboard?navigator.clipboard.writeText(t):Promise.reject()).then(function(){if(window.ADMIN&&ADMIN.toast)ADMIN.toast('<%= T('Kopyalandı', 'Copied') %>')}).catch(function(){prompt('',t)})}
+document.querySelectorAll('[data-copy]').forEach(function(b){b.addEventListener('click',function(){copy(b.dataset.copy,b)})});
+var L=document.getElementById('ubL');if(!L)return;var S=document.getElementById('ubS'),M=document.getElementById('ubM'),C=document.getElementById('ubC'),O=document.getElementById('ubOut');
+function up(){var c=C.value.trim().toLowerCase().replace(/[^a-z0-9_-]+/g,'-');O.value=L.value+'?utm_source='+encodeURIComponent(S.value)+'&utm_medium='+encodeURIComponent(M.value)+(c?'&utm_campaign='+encodeURIComponent(c):'')}
+[L,S,M,C].forEach(function(e){e.addEventListener('input',up);e.addEventListener('change',up)});up();
+document.getElementById('ubCopy').addEventListener('click',function(){copy(O.value)});
+})();
+</script>
+<%- include('_bottom') %>

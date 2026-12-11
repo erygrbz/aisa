@@ -1,0 +1,249 @@
+<%- include('_top', { pageTitle: A.L({ tr: 'Dijital pazarlama', en: 'Digital marketing' }), crumbs: [[A.L({ tr: 'Dijital pazarlama', en: 'Digital marketing' })]] }) %>
+<%
+  const { L, isAdmin } = A;
+  const K = r.kpi, M = r.M;
+  const n = v => Math.round(+v || 0).toLocaleString('tr-TR');
+  const d1 = v => (+v || 0).toLocaleString('tr-TR', { minimumFractionDigits: 1, maximumFractionDigits: 1 });
+  const tl = v => v == null ? '—' : '₺' + n(v);
+  const dur = s => s == null ? '—' : Math.floor(s / 60) + ' dk ' + String(Math.round(s % 60)).padStart(2, '0') + ' sn';
+  const delta = (c, p, inv) => { if (!p && !c) return '<span class="kd">—</span>'; const x = pct(c, p); const up = x >= 0; const good = inv ? !up : up; return `<span class="kd ${good ? 'up' : 'dn'}">${up ? '▲' : '▼'} %${Math.abs(Math.round(x))}</span>`; };
+  const q = o => '?' + Object.entries(Object.assign({ d: days, tab }, o)).map(([k, v]) => k + '=' + v).join('&');
+  const srcTag = r.src === 'ga4' ? 'GA4' : L({ tr: 'site sayımı', en: 'site counts' });
+  /* line + bars chart */
+  const chart = (() => {
+    const w = 720, h = 230, P = r.daily; if (!P.length) return '';
+    const mx = Math.max(4, ...P.map(x => x.s)) * 1.15, ml = Math.max(2, ...P.map(x => x.l)) * 1.6;
+    const X = i => 34 + i * (w - 46) / Math.max(1, P.length - 1), Y = (v, m) => h - 28 - v / m * (h - 50);
+    const pts = P.map((x, i) => `${X(i).toFixed(1)},${Y(x.s, mx).toFixed(1)}`).join(' ');
+    const bw = Math.max(2, Math.min(12, (w - 46) / P.length * 0.55));
+    const bars = P.map((x, i) => x.l ? `<rect x="${(X(i) - bw / 2).toFixed(1)}" y="${Y(x.l, ml).toFixed(1)}" width="${bw.toFixed(1)}" height="${(h - 28 - Y(x.l, ml)).toFixed(1)}" rx="2" fill="#FDC821"><title>${x.day}: ${x.l} talep</title></rect>` : '').join('');
+    const grid = [1, 2, 3, 4].map(k => `<line x1="34" x2="${w - 8}" y1="${Y(mx * k / 4, mx).toFixed(1)}" y2="${Y(mx * k / 4, mx).toFixed(1)}" stroke="#EDE6DC"/><text x="0" y="${(Y(mx * k / 4, mx) + 4).toFixed(1)}" font-size="10" fill="#A99D90">${Math.round(mx * k / 4)}</text>`).join('');
+    const step = Math.max(1, Math.round(P.length / 7));
+    const xl = P.map((x, i) => i % step ? '' : `<text x="${X(i).toFixed(1)}" y="${h - 8}" font-size="10" fill="#A99D90" text-anchor="middle">${x.day.slice(8, 10)}.${x.day.slice(5, 7)}</text>`).join('');
+    const dots = P.map((x, i) => `<circle cx="${X(i).toFixed(1)}" cy="${Y(x.s, mx).toFixed(1)}" r="7" fill="transparent"><title>${x.day}: ${x.s} oturum, ${x.l} talep</title></circle>`).join('');
+    return `<svg viewBox="0 0 ${w} ${h}" class="ch">${grid}${bars}<polygon points="34,${h - 28} ${pts} ${X(P.length - 1).toFixed(1)},${h - 28}" fill="url(#mkg)"/><polyline points="${pts}" fill="none" stroke="#53B8EA" stroke-width="2.4" stroke-linejoin="round"/>${dots}${xl}<defs><linearGradient id="mkg" x1="0" x2="0" y1="0" y2="1"><stop offset="0" stop-color="#53B8EA" stop-opacity=".28"/><stop offset="1" stop-color="#53B8EA" stop-opacity="0"/></linearGradient></defs></svg>`;
+  })();
+  const donut = (() => {
+    const tot = r.channels.reduce((a, c) => a + c.n, 0); if (!tot) return '';
+    const R0 = 70, Cc = 2 * Math.PI * R0; let off = 0;
+    const arcs = r.channels.map(c => { const Lx = Cc * c.n / tot; const s = `<circle r="${R0}" cx="100" cy="100" fill="none" stroke="${c.color}" stroke-width="26" stroke-dasharray="${Lx.toFixed(1)} ${(Cc - Lx).toFixed(1)}" stroke-dashoffset="${(-off).toFixed(1)}" transform="rotate(-90 100 100)"><title>${c.label}: ${c.n}</title></circle>`; off += Lx; return s; }).join('');
+    return `<svg viewBox="0 0 200 200" class="dn">${arcs}<text x="100" y="98" text-anchor="middle" font-size="26" font-family="Ivy Mode,Georgia,serif" fill="#26211D">${n(tot)}</text><text x="100" y="118" text-anchor="middle" font-size="10.5" fill="#7D7062">oturum</text></svg>`;
+  })();
+  const bars = (rows, color) => { const mx = Math.max(1, ...rows.map(x => x.n)); return rows.map(x => `<div class="br"><span class="bn" title="${esc(x.k)}">${esc(x.k)}</span><span class="bt"><i style="width:${(x.n / mx * 100).toFixed(1)}%;background:${x.c || color}"></i></span><b>${n(x.n)}</b></div>`).join('') || `<p class="mut">${L({ tr: 'Henüz veri yok.', en: 'No data yet.' })}</p>`; };
+  const empty = t => `<p class="mut" style="padding:8px 0">${t || L({ tr: 'Henüz veri yok.', en: 'No data yet.' })}</p>`;
+%>
+<style>
+.mk{--ink:#26211D;--ink2:#4A423B;--mut:#7D7062;--sand:#EDE6DC;--stone:#D9CFC3;--yel:#FDC821;--green:#40A54A;--red:#8A1531}
+.mk .top{display:flex;justify-content:space-between;align-items:flex-end;gap:16px;flex-wrap:wrap}
+.mk .rng{display:flex;background:#fff;border:1px solid var(--sand);border-radius:999px;padding:3px}
+.mk .rng a{padding:7px 14px;border-radius:999px;font-size:13px;color:var(--ink2);text-decoration:none}
+.mk .rng a.on{background:var(--ink);color:#fff}
+.mk .tabs{display:flex;gap:4px;border-bottom:1px solid var(--stone);margin:18px 0;overflow-x:auto}
+.mk .tabs a{padding:11px 16px;font-size:14.5px;color:var(--mut);border-bottom:2px solid transparent;margin-bottom:-1px;white-space:nowrap;text-decoration:none}
+.mk .tabs a.on{color:var(--ink);border-color:var(--ink);font-weight:600}
+.mk .note{display:flex;gap:10px;align-items:center;flex-wrap:wrap;background:#FFF8DC;border:1px solid #F4E3A1;border-radius:12px;padding:10px 14px;font-size:13.5px;margin-bottom:16px}
+.mk .note.er{background:#FDECEE;border-color:#f3c7cf}
+.mk .note a{text-decoration:underline}
+.mk .cd{background:#FFFDFA;border:1px solid var(--sand);border-radius:18px;padding:20px 22px;margin-bottom:16px;min-width:0}
+.mk .cd h3{font-family:var(--serif,"Ivy Mode",Georgia,serif);font-weight:400;font-size:21px;margin:0 0 12px;display:flex;align-items:center;gap:8px;flex-wrap:wrap}
+.mk .tag{font-family:Jost,system-ui,sans-serif;font-size:10.5px;font-weight:700;letter-spacing:.08em;text-transform:uppercase;background:#F6F2EC;border:1px solid var(--sand);border-radius:999px;padding:2px 8px;color:var(--mut)}
+.mk .mut{color:var(--mut);font-size:13px}
+.mk .kg{display:grid;grid-template-columns:repeat(6,minmax(0,1fr));gap:12px;margin-bottom:16px}
+.mk .kg.k4{grid-template-columns:repeat(4,minmax(0,1fr))}
+.mk .k{background:#FFFDFA;border:1px solid var(--sand);border-radius:16px;padding:14px 16px;position:relative;min-width:0}
+.mk .k .kt{display:block;font-size:12.5px;color:var(--mut);white-space:nowrap;overflow:hidden;text-overflow:ellipsis}
+.mk .k:has(.kn) .kt{padding-right:56px}
+.mk .k b{display:block;font-family:var(--serif,"Ivy Mode",Georgia,serif);font-weight:400;font-size:30px;line-height:1.15;margin:2px 0}
+.mk .kd{font-size:12px;font-weight:600;color:var(--mut)}.mk .kd.up{color:var(--green)}.mk .kd.dn{color:#c0392b}
+.mk .k small{display:block;font-size:11px;color:#a99d90}
+.mk .kn{position:absolute;top:12px;right:12px;font-size:10px;font-weight:700;letter-spacing:.06em;text-transform:uppercase;color:var(--red);background:#F8E7EB;border-radius:999px;padding:2px 7px}
+.mk .g2{display:grid;grid-template-columns:1.6fr 1fr;gap:16px}.mk .g2.e{grid-template-columns:1fr 1fr}
+.mk .g3{display:grid;grid-template-columns:repeat(3,1fr);gap:16px}
+.mk .chh{display:flex;justify-content:space-between;align-items:center;gap:12px;flex-wrap:wrap;margin-bottom:6px}.mk .chh h3{margin:0}
+.mk .lg{display:flex;gap:14px;font-size:12.5px;color:var(--mut)}
+.mk .lg i,.mk .dl i,.mk .dot{display:inline-block;width:9px;height:9px;border-radius:3px;margin-right:6px;flex:none}
+.mk .ch{width:100%;height:auto;display:block}
+.mk .dw{display:flex;align-items:center;gap:16px}.mk .dn{width:170px;flex:none}
+.mk .dl{display:grid;gap:8px;font-size:13px;flex:1;min-width:0}.mk .dl span{display:flex;align-items:center}.mk .dl b{margin-left:auto;font-weight:600;padding-left:8px}
+.mk .fn{display:grid;gap:6px;margin-top:8px}
+.mk .fs{position:relative;display:flex;align-items:center;gap:14px;height:44px;padding:0 14px;border-radius:10px;font-size:13.5px}
+.mk .fs::before{content:"";position:absolute;left:0;top:0;bottom:0;width:var(--w);min-width:6px;background:color-mix(in srgb,var(--c) 22%,#fff);border-left:4px solid var(--c);border-radius:10px}
+.mk .fs>*{position:relative}.mk .fs b{font-family:var(--serif,"Ivy Mode",Georgia,serif);font-weight:400;font-size:22px;min-width:64px}.mk .fs small{margin-left:auto;color:var(--mut);font-size:12px}
+.mk .mkt{width:100%;border-collapse:collapse;font-size:13.5px}
+.mk .mkt th{text-align:left;font-size:11.5px;font-weight:600;letter-spacing:.06em;text-transform:uppercase;color:var(--mut);padding:8px 6px;border-bottom:1px solid var(--stone)}
+.mk .mkt td{padding:9px 6px;border-bottom:1px solid var(--sand);vertical-align:middle;word-break:break-word}
+.mk .mkt td small{display:block;color:var(--mut);font-size:11.5px}
+.mk .mkt tr:last-child td{border-bottom:0}
+.mk .ovx{overflow-x:auto}.mk .ovx .mkt{min-width:760px}
+.mk .br{display:grid;grid-template-columns:minmax(90px,150px) 1fr 52px;align-items:center;gap:10px;font-size:13px;margin:8px 0}
+.mk .bn{white-space:nowrap;overflow:hidden;text-overflow:ellipsis}
+.mk .bt{height:9px;background:#F6F2EC;border-radius:9px;overflow:hidden}.mk .bt i{display:block;height:100%;border-radius:9px}
+.mk .br b{text-align:right;font-weight:600}
+.mk .hl ul{list-style:none;display:grid;gap:10px;margin:0;padding:0}
+.mk .hl li{padding-left:22px;position:relative;font-size:14px;color:var(--ink2)}.mk .hl li::before{content:"→";position:absolute;left:0;color:var(--red)}
+.mk .pf{display:inline-flex;align-items:center;gap:6px;font-size:12.5px;font-weight:600}.mk .pf::before{content:"";width:8px;height:8px;border-radius:50%;background:var(--c)}
+.mk .cv{display:inline-block;padding:2px 8px;font-weight:600;font-size:12.5px;border-radius:6px;background:linear-gradient(90deg,#E8F5E9 var(--w),transparent var(--w));min-width:76px}
+.mk .ps{display:inline-block;min-width:38px;text-align:center;border-radius:6px;padding:2px 6px;font-weight:600;font-size:12.5px}
+.mk .ps.g{background:#E8F5E9;color:#2d7a35}.mk .ps.y{background:#FFF5D2;color:#8a6a00}.mk .ps.r{background:#F8E7EB;color:var(--red)}
+.mk .op{display:grid;gap:2px;border-left:3px solid var(--yel);padding:4px 0 4px 12px;margin-bottom:12px;font-size:13.5px}.mk .op span{color:var(--ink2)}
+.mk .frm{display:grid;grid-template-columns:1fr 1fr;gap:10px}
+.mk .frm label{display:grid;gap:4px;font-size:12.5px;color:var(--mut);min-width:0}
+.mk .frm input,.mk .frm select{width:100%;height:40px;border:1px solid var(--stone);border-radius:10px;padding:0 10px;background:#fff;font-size:14px}
+.mk .out{margin-top:12px;background:#F6F2EC;border-radius:12px;padding:10px;display:flex;gap:8px;align-items:center;flex-wrap:wrap}
+.mk .out code{flex:1;min-width:0;font-size:12px;word-break:break-all;color:var(--ink2)}
+.mk .bk{background:var(--ink);color:#fff;border:0;border-radius:999px;padding:8px 14px;font-size:12.5px;font-weight:600;cursor:pointer;text-decoration:none;display:inline-block}
+.mk .bk.o{background:#fff;color:var(--ink);border:1px solid var(--stone)}
+.mk .ics{display:grid;gap:8px}
+.mk .ic{display:grid;grid-template-columns:40px 1fr auto;gap:12px;align-items:center;border:1px solid var(--sand);border-radius:14px;padding:10px 12px}
+.mk .ic.off{background:#F6F2EC}.mk .ic.off .ib{background:#A99D90}
+.mk .ib{width:40px;height:40px;border-radius:10px;background:var(--ink);color:#fff;display:grid;place-items:center;font-weight:700;font-size:12px}
+.mk .ic b{display:block;font-size:14px}.mk .ic small{display:block;color:var(--mut);font-size:12px;line-height:1.35}
+.mk .ic code{display:inline-block;margin-top:4px;font-size:11.5px;background:#F6F2EC;border-radius:6px;padding:1px 6px}
+.mk .st{font-size:11.5px;font-weight:600;border-radius:999px;padding:3px 9px;white-space:nowrap}.mk .st.ok{background:#E8F5E9;color:#2d7a35}.mk .st.no{background:#F6F2EC;color:var(--mut)}
+.mk .cn{border:1px solid var(--sand);border-radius:14px;padding:12px 14px;margin-bottom:8px;font-size:13px;display:grid;gap:2px}
+.mk .cn b{font-size:14px}.mk .cn.ok{background:#F1F9F1;border-color:#cfe8cf}.mk .cn.ok b{color:#2d7a35}
+.mk ol.steps{margin:6px 0 0 18px;padding:0;display:grid;gap:6px;font-size:13.5px;color:var(--ink2)}
+.mk #tres div{display:flex;gap:8px;font-size:13px;padding:6px 0;border-bottom:1px solid var(--sand)}
+@media (max-width:1200px){.mk .kg{grid-template-columns:repeat(3,1fr)}.mk .g2,.mk .g2.e,.mk .g3{grid-template-columns:1fr}}
+@media (max-width:700px){.mk .kg,.mk .kg.k4{grid-template-columns:1fr 1fr}.mk .dw{flex-direction:column}.mk .frm{grid-template-columns:1fr}}
+</style>
+<div class="mk">
+<div class="top"><div><h1><%= L({ tr: 'Dijital pazarlama', en: 'Digital marketing' }) %></h1><p class="mut"><%= r.R.start.split('-').reverse().join('.') %> – <%= r.R.end.split('-').reverse().join('.') %> · <%= L({ tr: 'ziyaret verisi', en: 'traffic data' }) %>: <b><%= srcTag %></b><% if (r.at) { %> · <%= L({ tr: 'güncellendi', en: 'updated' }) %> <%= new Date(r.at).toLocaleString('tr-TR', { hour: '2-digit', minute: '2-digit', day: '2-digit', month: '2-digit' }) %><% } %><% if (isAdmin) { %> · <a href="<%= q({ refresh: 1 }) %>"><%= L({ tr: 'Şimdi yenile', en: 'Refresh now' }) %></a><% } %></p></div>
+  <div class="rng"><% [[7, '7 gün'], [30, '30 gün'], [90, '90 gün'], [365, '1 yıl']].forEach(([d, l]) => { %><a href="<%= q({ d }) %>" class="<%= days === d ? 'on' : '' %>"><%= l %></a><% }) %></div></div>
+<nav class="tabs"><% [['o', 'Genel bakış'], ['c', 'Kampanyalar'], ['s', 'Google arama'], ['e', 'Entegrasyonlar & olaylar']].forEach(([k, l]) => { %><a href="<%= q({ tab: k }) %>" class="<%= tab === k ? 'on' : '' %>"><%= l %></a><% }) %></nav>
+<% if (Object.keys(r.errors).length) { %><div class="note er">⚠️ <span><% Object.entries(r.errors).forEach(([k, v]) => { %><b><%= { ga4: 'Google Analytics', gsc: 'Search Console', meta: 'Meta' }[k] %>:</b> <%= v %><br><% }) %></span><a href="<%= q({ tab: 'e' }) %>">Entegrasyonlar →</a></div><% } %>
+
+<% if (tab === 'o') { %>
+<div class="kg">
+  <div class="k"><span class="kt"><%= r.src === 'ga4' ? 'Ziyaretçi' : 'Ziyaret (oturum)' %></span><b><%= n(K.visitors) %></b><%- delta(K.visitors, K.visitorsPrev) %><small>önceki <%= days %> güne göre</small></div>
+  <div class="k"><span class="kt">Oturum</span><b><%= n(K.sessions) %></b><%- delta(K.sessions, K.sessionsPrev) %><small>önceki <%= days %> güne göre</small></div>
+  <div class="k"><span class="kt">Talep (tüm formlar)</span><span class="kn">CRM</span><b><%= n(K.leads) %></b><%- delta(K.leads, K.leadsPrev) %><small>başvuru, landing, Open Day, iletişim</small></div>
+  <div class="k"><span class="kt">Dönüşüm oranı</span><b>%<%= d1(K.conv) %></b><%- delta(K.conv, K.convPrev) %><small>talep ÷ oturum</small></div>
+  <div class="k"><span class="kt">Kayıt olan</span><span class="kn">CRM</span><b><%= n(K.enrolled) %></b><%- delta(K.enrolled, K.enrolledPrev) %><small>CRM'de "Kayıt oldu"</small></div>
+  <div class="k"><span class="kt">Ort. oturum süresi</span><b style="font-size:24px"><%= dur(K.dur) %></b><%- K.dur == null ? '<span class="kd">GA4 bağlanınca</span>' : delta(K.dur, K.durPrev) %><small><%= K.dur == null ? '' : 'önceki ' + days + ' güne göre' %></small></div>
+</div>
+<div class="g2">
+  <div class="cd"><div class="chh"><h3>Ziyaret ve talepler</h3><div class="lg"><span><i style="background:#53B8EA"></i>Oturum</span><span><i style="background:#FDC821"></i>Talep</span></div></div><%- chart || empty() %></div>
+  <div class="cd"><h3>Kanallar <span class="tag"><%= srcTag %></span></h3><% if (donut) { const tot = r.channels.reduce((a, c) => a + c.n, 0); %><div class="dw"><%- donut %><div class="dl"><% r.channels.forEach(c => { %><span><i style="background:<%= c.color %>"></i><%= c.label %><b>%<%= Math.round(c.n / tot * 100) %></b></span><% }) %></div></div><% } else { %><%- empty() %><% } %></div>
+</div>
+<div class="cd"><div class="chh"><h3>Huni: ziyaretten kayda</h3><span class="mut"><%= srcTag %> + CRM</span></div>
+  <div class="fn"><% const f0 = Math.max(1, r.funnel[0].n); r.funnel.forEach(f => { %><div class="fs" style="--w:<%= Math.max(4, Math.min(100, f.n / f0 * 100 * (f.n < f0 * 0.05 && f.n ? 3 : 1))).toFixed(1) %>%;--c:<%= f.color %>"><b><%= n(f.n) %></b><span><%= f.label %></span><small><%= f.rate == null ? '' : '%' + f.rate %></small></div><% }) %></div></div>
+<div class="g2 e">
+  <div class="cd"><h3>Talepler nereden geldi? <span class="tag">CRM</span></h3>
+    <% if (r.sources.length) { %><table class="mkt"><tr><th>Kaynak</th><th>Talep</th><th>Ziyaret+</th><th>Kayıt</th></tr><% r.sources.forEach(s => { %><tr><td><i class="dot" style="background:<%= s.color %>"></i><%= s.label %></td><td><%= s.leads %></td><td><%= s.visit %></td><td><b><%= s.enrolled %></b></td></tr><% }) %></table><% } else { %><%- empty('Bu dönemde talep yok.') %><% } %></div>
+  <div class="cd"><h3>En çok ziyaret edilen sayfalar <span class="tag"><%= srcTag %></span></h3>
+    <% if (r.pages.length) { %><table class="mkt"><tr><th>Sayfa</th><th>Görüntüleme</th><% if (r.src === 'ga4') { %><th>Ort. süre</th><% } %></tr><% r.pages.forEach(p => { %><tr><td><a href="<%= p.p %>" target="_blank" rel="noopener"><%= p.p %></a></td><td><%= n(p.v) %></td><% if (r.src === 'ga4') { %><td><%= p.t != null ? Math.floor(p.t / 60) + ':' + String(Math.round(p.t % 60)).padStart(2, '0') : '—' %></td><% } %></tr><% }) %></table><% } else { %><%- empty() %><% } %></div>
+</div>
+<div class="g3">
+  <div class="cd"><h3>Cihaz</h3><%- bars(r.devices, '#53B8EA') %></div>
+  <div class="cd"><h3>Dil</h3><%- bars(r.langs, '#8A1531') %></div>
+  <div class="cd"><h3>Sitede en çok yapılanlar</h3><%- bars(r.events.filter(e => !/^consent_|generate_lead|form_start/.test(e.k)).slice(0, 6).map(e => ({ k: e.label, n: e.n })), '#40A54A') %></div>
+</div>
+<div class="cd hl"><h3>✨ Öne çıkanlar <span class="tag">otomatik</span></h3><ul><% r.highlights.forEach(h => { %><li><%- h %></li><% }) %></ul></div>
+<% } %>
+
+<% if (tab === 'c') { const CPL = r.spend != null && r.paid ? r.spend / r.paid : null; %>
+<div class="kg k4">
+  <div class="k"><span class="kt">Reklam harcaması</span><span class="kn">Meta</span><b><%= tl(r.spend) %></b><small><%= r.spend == null ? 'Meta reklam hesabı bağlanınca' : 'Meta reklam hesabından' %></small></div>
+  <div class="k"><span class="kt">Reklamdan gelen talep</span><b><%= n(r.paid) %></b><small>ücretli sosyal + ücretli arama</small></div>
+  <div class="k"><span class="kt">Talep başına maliyet</span><b><%= tl(CPL) %></b><small>harcama ÷ reklam talebi</small></div>
+  <div class="k"><span class="kt">Kayıt başına maliyet</span><b><%= tl(r.spend != null && r.paidEnrolled ? r.spend / r.paidEnrolled : null) %></b><small><%= r.paidEnrolled %> kayıt reklamdan</small></div>
+</div>
+<div class="cd"><div class="chh"><h3>Kampanyalar</h3><span class="mut">UTM etiketleri + <%= srcTag %> + CRM<%= r.connected.meta ? ' + Meta' : '' %></span></div>
+  <% if (r.campaigns.length) { %><div class="ovx"><table class="mkt"><tr><th>Kampanya</th><th>Platform</th><th>Oturum</th><th>Harcama</th><th>Tıklama</th><th>Talep</th><th>Talep başı</th><th>Kayıt</th></tr>
+  <% r.campaigns.forEach(c => { %><tr><td><b><%= c.name %></b></td><td><span class="pf" style="--c:<%= c.plat[1] %>"><%= c.plat[0] %></span></td><td><%= n(c.sessions) %></td><td><%= tl(c.spend) %></td><td><%= c.clicks == null ? '—' : n(c.clicks) %></td><td><%= c.leads %></td><td><%= tl(c.cpl) %></td><td><b><%= c.enrolled %></b></td></tr><% }) %></table></div>
+  <% } else { %><%- empty('Henüz UTM etiketli kampanya trafiği yok. Reklam linklerinizi aşağıdaki araçla oluşturun; kampanyalar burada kendiliğinden görünür.') %><% } %></div>
+<div class="g2 e">
+  <div class="cd"><h3>Landing sayfaları</h3>
+    <% if (r.landings.length) { const mx = Math.max(...r.landings.map(l => l.conv), 0.1); %><table class="mkt"><tr><th>Sayfa</th><th>Ziyaret</th><th>Talep</th><th>Dönüşüm</th></tr><% r.landings.forEach(l => { %><tr><td><a href="/<%= l.slug %>" target="_blank" rel="noopener">/<%= l.slug %></a></td><td><%= n(l.v) %></td><td><%= l.l %></td><td><span class="cv" style="--w:<%= (l.conv / mx * 100).toFixed(0) %>%">%<%= d1(l.conv) %></span></td></tr><% }) %></table><% } else { %><%- empty() %><% } %></div>
+  <div class="cd"><h3>Kampanya linki oluştur <span class="tag">UTM</span></h3><p class="mut" style="margin:-6px 0 12px">Reklama koyacağınız linki buradan oluşturun; talepler CRM'de ve bu raporda doğru kampanyaya yazılır.</p>
+    <div class="frm" id="utm">
+      <label>Sayfa<select name="p"><option value="/invitetr">/invitetr</option><option value="/inviteen">/inviteen</option><option value="/inviteru">/inviteru</option><option value="/inviteuk">/inviteuk</option><option value="/open-day">/open-day</option><option value="/admissions">/admissions</option><option value="/">Ana sayfa</option><option value="/blog">/blog</option></select></label>
+      <label>Kaynak<select name="s"><option value="instagram|paid_social">Instagram reklamı</option><option value="facebook|paid_social">Facebook reklamı</option><option value="google|cpc">Google Ads</option><option value="tiktok|paid_social">TikTok reklamı</option><option value="yandex|cpc">Yandex reklamı</option><option value="instagram|social">Instagram (organik paylaşım / bio)</option><option value="whatsapp|social">WhatsApp grubu</option><option value="newsletter|email">E-posta / bülten</option><option value="flyer|qr">Broşür / afiş (QR)</option></select></label>
+      <label>Kampanya adı<input name="c" placeholder="ör. aralik-ziyaret"></label>
+      <label>Reklam / içerik (isteğe bağlı)<input name="n" placeholder="ör. veli-videosu-1"></label>
+    </div>
+    <div class="out"><code id="utmOut">—</code><button type="button" class="bk" id="utmCp">Kopyala</button><a class="bk o" id="utmQr" href="#" target="_blank" rel="noopener">QR kod</a></div></div>
+</div>
+<script>
+(function () {
+  var f = document.getElementById('utm'), out = document.getElementById('utmOut'), base = location.origin.replace(/:\/\/(localhost|127\.0\.0\.1)(:\d+)?/, '://www.aisalanya.com');
+  var slug = function (s) { return String(s || '').toLowerCase().normalize('NFKD').replace(/[̀-ͯ]/g, '').replace(/ı/g, 'i').replace(/[^a-z0-9]+/g, '-').replace(/^-|-$/g, ''); };
+  function upd() { var v = f.s.value.split('|'), c = slug(f.c.value), n = slug(f.n.value); var u = base + f.p.value + '?utm_source=' + v[0] + '&utm_medium=' + v[1] + (c ? '&utm_campaign=' + c : '') + (n ? '&utm_content=' + n : ''); out.textContent = u; document.getElementById('utmQr').href = 'https://api.qrserver.com/v1/create-qr-code/?size=600x600&margin=20&data=' + encodeURIComponent(u); }
+  f.p = f.querySelector('[name=p]'); f.s = f.querySelector('[name=s]'); f.c = f.querySelector('[name=c]'); f.n = f.querySelector('[name=n]');
+  f.addEventListener('input', upd); f.addEventListener('change', upd); upd();
+  document.getElementById('utmCp').onclick = function () { var b = this; (navigator.clipboard ? navigator.clipboard.writeText(out.textContent) : Promise.reject()).then(function () { b.textContent = '✓ Kopyalandı'; setTimeout(function () { b.textContent = 'Kopyala'; }, 1500); }).catch(function () { prompt('Kopyalayın:', out.textContent); }); };
+})();
+</script>
+<% } %>
+
+<% if (tab === 's') { const S = r.search; %>
+<% if (!S) { %>
+<div class="cd"><h3>Google arama verisi bağlı değil</h3><p class="mut">Velilerin Google'da hangi kelimelerle sizi bulduğunu, kaçıncı sırada çıktığınızı ve fırsatları görmek için Search Console'u bağlayın (Entegrasyonlar sekmesindeki adımlar).</p><a class="bk" href="<%= q({ tab: 'e' }) %>">Nasıl bağlanır →</a></div>
+<% } else { %>
+<div class="kg k4">
+  <div class="k"><span class="kt">Google tıklaması</span><b><%= n(S.cur.clicks) %></b><%- delta(S.cur.clicks, S.prev.clicks) %><small>önceki <%= days %> güne göre</small></div>
+  <div class="k"><span class="kt">Google'da görünme</span><b><%= n(S.cur.imp) %></b><%- delta(S.cur.imp, S.prev.imp) %><small>önceki <%= days %> güne göre</small></div>
+  <div class="k"><span class="kt">Tıklama oranı</span><b>%<%= d1(S.cur.ctr * 100) %></b><%- delta(S.cur.ctr, S.prev.ctr) %><small>tıklama ÷ görünme</small></div>
+  <div class="k"><span class="kt">Ortalama sıra</span><b><%= d1(S.cur.pos) %></b><%- delta(S.cur.pos, S.prev.pos, true) %><small>küçük sayı daha iyi</small></div>
+</div>
+<div class="g2">
+  <div class="cd"><h3>Veliler Google'da ne arıyor?</h3><table class="mkt"><tr><th>Arama</th><th>Tıklama</th><th>Görünme</th><th>Sıra</th></tr><% S.queries.forEach(x => { %><tr><td><%= x.k %></td><td><%= n(x.clicks) %></td><td><%= n(x.imp) %></td><td><span class="ps <%= x.pos <= 5 ? 'g' : x.pos <= 10 ? 'y' : 'r' %>"><%= d1(x.pos) %></span></td></tr><% }) %></table></div>
+  <div><div class="cd"><h3>Fırsatlar <span class="tag">otomatik</span></h3><% if (S.opp.length) { S.opp.forEach(x => { %><div class="op"><b>"<%= x.k %>"</b><span><%= n(x.imp) %> kez göründünüz ama <%= d1(x.pos) %>. sıradasınız. Bu aramaya yönelik bir blog yazısı ya da sayfa ile ilk sayfaya çıkabilirsiniz.</span></div><% }) } else { %><%- empty('Şu an belirgin bir fırsat yok.') %><% } %></div>
+  <div class="cd"><h3>Google'da en çok tıklanan sayfalar</h3><table class="mkt"><tr><th>Sayfa</th><th>Tıklama</th><th>Sıra</th></tr><% S.pages.forEach(x => { %><tr><td><%= x.k.replace(/^https?:\/\/[^/]+/, '') || '/' %></td><td><%= n(x.clicks) %></td><td><%= d1(x.pos) %></td></tr><% }) %></table></div></div>
+</div>
+<% } %>
+<div class="cd"><h3>Yapay zeka asistanlarından gelen ziyaretler <span class="tag"><%= srcTag %></span></h3><p class="mut" style="margin:-6px 0 10px">ChatGPT, Perplexity, Gemini, Copilot gibi asistanların önerdiği bağlantılardan gelenler.</p><%- bars(r.ai, '#6d5fa6') %></div>
+<% } %>
+
+<% if (tab === 'e') { const tags = [
+  ['GT', 'Google Tag Manager', M.gtm, 'Etiketleri koda dokunmadan yönetin. GA4 etiketini GTM içinde kurabilirsiniz.'],
+  ['GA', 'Google Analytics 4', M.ga4, 'GTM içinde kuruluysa burayı boş bırakın; site olayları dataLayer ile GTM\'e de gider.'],
+  ['ME', 'Meta Pixel' + (M.hasMetaToken ? ' + Conversions API' : ''), M.pixel, 'Instagram/Facebook reklam dönüşümleri' + (M.hasMetaToken ? '; talepler sunucudan da gönderilir.' : '.')],
+  ['AD', 'Google Ads dönüşüm', M.ads ? M.ads + (M.adsLead ? ' · talep ✓' : '') + (M.adsOd ? ' · Open Day ✓' : '') : '', 'Talep ve Open Day kaydı Google Ads\'e dönüşüm olarak gider.'],
+  ['SC', 'Search Console doğrulama', M.gsc ? 'meta etiketi ✓' : '', 'Alan adı DNS ile doğrulandıysa gerekmez.'],
+  ['CL', 'Microsoft Clarity', M.clarity, 'Isı haritası ve oturum kayıtları (ücretsiz).'],
+  ['YA', 'Yandex Metrica', M.yandex, 'Rusça konuşan ziyaretçiler / Yandex reklamları.'],
+  ['TT', 'TikTok Pixel', M.tiktok, 'TikTok reklam dönüşümleri.'],
+  ['LI', 'LinkedIn Insight', M.linkedin, 'LinkedIn reklamları (ör. öğretmen alımı).'],
+  ['BI', 'Bing Webmaster doğrulama', M.bing ? 'meta etiketi ✓' : '', 'Bing ve Copilot aramaları.'],
+]; %>
+<div class="g2 e">
+  <div class="cd"><div class="chh"><h3>Takip kodları <span class="tag">siteye ekleniyor</span></h3><% if (A.can('set:marketing')) { %><a class="bk" href="/admin/settings/marketing">Kodları düzenle</a><% } %></div>
+    <p class="mut" style="margin:0 0 12px">Kodlar tüm sayfalara ve landing'lere kendiliğinden eklenir. <%= M.consentOn ? 'Çerez izni açık: pazarlama kodları ziyaretçi izin verince çalışır.' : 'Çerez izni kapalı.' %></p>
+    <div class="ics"><% tags.forEach(([ab, nm, id, ds]) => { %><div class="ic<%= id ? '' : ' off' %>"><span class="ib"><%= ab %></span><div><b><%= nm %></b><small><%= ds %></small><% if (id) { %><code><%= id %></code><% } %></div><span class="st <%= id ? 'ok' : 'no' %>"><%= id ? 'Aktif' : 'Kapalı' %></span></div><% }) %></div></div>
+  <div>
+    <div class="cd"><h3>Panelde veri okuma</h3>
+      <div class="cn<%= r.connected.ga4 ? ' ok' : '' %>"><b><%= r.connected.ga4 ? '✓ ' : '' %>Google Analytics 4</b><span><%= M.ga4Property ? 'Mülk: ' + M.ga4Property : 'Mülk kimliği girilmemiş' %></span></div>
+      <div class="cn<%= r.connected.gsc ? ' ok' : '' %>"><b><%= r.connected.gsc ? '✓ ' : '' %>Search Console</b><span><%= M.gscSite || 'Mülk girilmemiş' %></span></div>
+      <div class="cn<%= r.connected.meta ? ' ok' : '' %>"><b><%= r.connected.meta ? '✓ ' : '' %>Meta reklam hesabı <span class="mut">(isteğe bağlı)</span></b><span><%= M.metaAccount || 'Bağlı değil — harcama ve maliyet kartları boş kalır' %></span></div>
+      <% if (M.sa) { %><p class="mut" style="margin:8px 0">Servis hesabı: <code><%= M.sa %></code></p><% } %>
+      <% if (isAdmin) { %><button class="bk" id="tbtn" type="button">Bağlantıları test et</button><div id="tres" style="margin-top:10px"></div><% } %>
+      <details style="margin-top:14px"><summary style="cursor:pointer;font-weight:600">Google verisini bağlama adımları (bir kez, ~10 dk)</summary>
+        <ol class="steps">
+          <li><a href="https://console.cloud.google.com/projectcreate" target="_blank" rel="noopener">Google Cloud</a>'da bir proje oluşturun (ör. "aisa-site").</li>
+          <li>"API'ler ve hizmetler → Kitaplık"tan <b>Google Analytics Data API</b> ve <b>Google Search Console API</b>'yi etkinleştirin.</li>
+          <li>"IAM → Hizmet hesapları"ndan bir hizmet hesabı oluşturun → "Anahtarlar → Anahtar ekle → JSON". İnen dosyayı açıp tüm içeriğini <a href="/admin/settings/marketing">Takip kodları & çerez izni</a> sayfasındaki <b>Google servis hesabı anahtarı</b> alanına yapıştırın.</li>
+          <li>GA4 → Yönetici → <b>Mülk erişim yönetimi</b> → + → hizmet hesabının e-postasını <b>Görüntüleyici</b> olarak ekleyin. Aynı sayfadaki <b>Mülk kimliği</b>ni (sayı) "GA4 mülk kimliği" alanına yazın.</li>
+          <li>Search Console → Ayarlar → <b>Kullanıcılar ve izinler</b> → kullanıcı ekle → aynı e-posta, "Kısıtlı" izin. Mülk adını yazın (ör. <code>sc-domain:aisalanya.com</code>).</li>
+          <li>Kaydedip "Bağlantıları test et"e basın. Veriler 6 saatte bir yenilenir.</li>
+        </ol></details>
+    </div>
+    <div class="cd"><h3>Çerez izni (KVKK)</h3><p class="mut" style="margin:-4px 0 10px"><%= M.consentOn ? 'Açık. Ziyaretçiler ilk girişte tercihlerini seçer; sayfa altındaki "Cookie settings" ile değiştirebilir. Google Consent Mode v2 etkin.' : 'Kapalı — tüm kodlar izin sorulmadan çalışır. KVKK için açık tutmanız önerilir.' %></p>
+      <% const ca = (r.events.find(e => e.k === 'consent_accept') || {}).n || 0, cr = (r.events.find(e => e.k === 'consent_reject') || {}).n || 0; if (ca + cr) { %><p style="font-size:13.5px">Son <%= days %> gün: <b><%= n(ca) %></b> izin verdi, <b><%= n(cr) %></b> yalnızca gerekli çerezleri seçti (%<%= Math.round(ca / (ca + cr) * 100) %> izin oranı).</p><% } %></div>
+  </div>
+</div>
+<div class="cd"><div class="chh"><h3>Otomatik ölçülen olaylar</h3><span class="mut">Kod yazmadan; site kendisi gönderir · son <%= days %> gün</span></div>
+  <table class="mkt"><tr><th>Olay</th><th>Ne zaman</th><th>Sayı</th><th>Gönderildiği yer</th></tr>
+  <% const ALL = ['generate_lead', 'form_start', 'whatsapp_click', 'phone_click', 'email_click', 'ai_question', 'video_play', 'add_to_calendar', 'file_download', 'scroll_75']; const LB = { generate_lead: 'Talep gönderildi (başvuru, landing, ücret, Open Day, iletişim)', form_start: 'Form doldurmaya başladı', whatsapp_click: 'WhatsApp\'a tıklama', phone_click: 'Telefona tıklama', email_click: 'E-postaya tıklama', ai_question: 'Yapay zeka asistanına soru', video_play: 'Video izleme', add_to_calendar: 'Takvime ekleme', file_download: 'PDF / dosya indirme', scroll_75: 'Blog / haber yazısının %75\'ini okudu' }; const TO = { generate_lead: 'dataLayer · GA4 · Meta Lead · Ads dönüşüm', whatsapp_click: 'dataLayer · GA4 · Meta Contact', phone_click: 'dataLayer · GA4 · Meta Contact' };
+  ALL.forEach(k => { const e = r.events.find(x => x.k === k); %><tr><td><code><%= k %></code></td><td><%= LB[k] %></td><td><b><%= n(e ? e.n : 0) %></b></td><td class="mut"><%= TO[k] || 'dataLayer · GA4' %></td></tr><% }) %>
+  <tr><td><code>open_day_register</code></td><td>Open Day kaydı</td><td>—</td><td class="mut">dataLayer · GA4 · Meta CompleteRegistration · Ads</td></tr></table>
+  <p class="mut" style="margin-top:10px">GTM'de bu olaylar <b>Özel etkinlik</b> tetikleyicisiyle kullanılabilir (ör. etkinlik adı <code>generate_lead</code>; <code>lead_type</code> değişkeni: application, landing_visit, landing_price, open_day, contact).</p></div>
+<% if (isAdmin) { %><script>
+document.getElementById('tbtn').onclick = function () { var b = this, o = document.getElementById('tres'); b.disabled = true; b.textContent = 'Test ediliyor…'; o.innerHTML = '';
+  ADMIN.post('/admin/marketing/test', {}).then(function (r) { b.disabled = false; b.textContent = 'Bağlantıları test et'; (r.out || []).forEach(function (x) { var d = document.createElement('div'); d.innerHTML = '<b style="color:' + (x.ok ? '#2d7a35' : '#c0392b') + '">' + (x.ok ? '✓' : '✗') + '</b><span><b></b> <span></span></span>'; d.querySelector('span b').textContent = x.k + ':'; d.querySelector('span span').textContent = x.m; o.appendChild(d); }); })
+  .catch(function () { b.disabled = false; b.textContent = 'Bağlantıları test et'; }); };
+</script><% } %>
+<% } %>
+</div>
+<%- include('_bottom') %>

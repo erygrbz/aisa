@@ -1,0 +1,63 @@
+<%- include('_top', { pageTitle: A.t('inbox'), crumbs: [[A.t('inbox')]] }) %>
+<% const { t, L } = A; const T = (tr, en) => L({ tr, en });
+   const qs = o => { const p = Object.assign({ type, status, q }, o); return '?' + Object.entries(p).filter(([k, v]) => v).map(([k, v]) => k + '=' + encodeURIComponent(v)).join('&'); };
+   const K = { application: [T('Online başvuru', 'Online application'), '#53B8EA'], landing: [T('Landing · ziyaret', 'Landing · visit'), '#FDC821'], price: [T('Ücret bilgisi', 'Fee info'), '#8A1531'], openday: ['Open Day', '#40A54A'],
+     contact: [T('İletişim', 'Contact'), '#7D7062'], job: [T('İş başvurusu', 'Job application'), '#8E7CC3'], newsletter: [T('Bülten', 'Newsletter'), '#B9AEA2'] };
+   const ODS = { new: T('Yeni', 'New'), confirmed: T('Teyit edildi', 'Confirmed'), attended: T('Katıldı', 'Attended'), noshow: T('Gelmedi', 'No-show'), cancelled: T('İptal', 'Cancelled') };
+   const ODC = { new: 'new', confirmed: 'in_progress', attended: 'done', noshow: 'archived', cancelled: 'archived' };
+   const all = Object.values(stats).reduce((a, x) => ({ total: a.total + x.total, n: a.n + x.n, week: a.week + x.week }), { total: 0, n: 0, week: 0 });
+   const n = v => (+v || 0).toLocaleString('tr-TR');
+ %>
+<style>
+.rq-cards{display:grid;grid-template-columns:repeat(auto-fill,minmax(150px,1fr));gap:10px;margin-bottom:16px}
+.rq-c{display:block;background:var(--card,#fff);border:1px solid var(--line,#E8E1D8);border-left:4px solid var(--c);border-radius:14px;padding:12px 14px;text-decoration:none;color:inherit;transition:transform .15s,box-shadow .15s}
+.rq-c:hover{transform:translateY(-2px);box-shadow:0 8px 18px rgba(0,0,0,.06)}
+.rq-c.on{box-shadow:0 0 0 2px var(--c) inset}
+.rq-c b{display:block;font-size:26px;font-weight:400;font-family:var(--serif,Georgia,serif);line-height:1.1}
+.rq-c span{display:block;font-size:13px;font-weight:600;margin-top:2px}
+.rq-c small{display:block;font-size:12px;color:var(--mut,#8A7F73);margin-top:2px}
+.rq-c small i{font-style:normal;color:#D9465C;font-weight:600}
+.rq-k{display:inline-flex;align-items:center;gap:6px;font-size:12px;font-weight:600;padding:3px 9px;border-radius:999px;background:color-mix(in srgb,var(--c) 14%,#fff);color:color-mix(in srgb,var(--c) 70%,#000);white-space:nowrap}
+.rq-k::before{content:"";width:7px;height:7px;border-radius:50%;background:var(--c)}
+.rq-note{display:flex;gap:10px;align-items:center;flex-wrap:wrap;background:var(--card,#fff);border:1px solid var(--line,#E8E1D8);border-radius:12px;padding:10px 14px;font-size:13.5px;margin-bottom:16px}
+.rq-note a{text-decoration:underline}
+.rq-go{font-size:13px;font-weight:600;white-space:nowrap}
+</style>
+<div class="ph-h"><div><h1><%= t('inbox') %></h1><p><%= T('Sitedeki tüm formlardan gelen talepler tek listede: online başvuru, landing ziyareti, ücret bilgisi, Open Day, iletişim, iş başvurusu ve bülten. Satıra tıklayınca tüm detaylar açılır.', 'Every form on the site in one list. Click a row to see all the details.') %></p></div>
+  <div class="acts"><a class="b" href="/admin/inbox/export.csv<%= type && !['landing','price','openday'].includes(type) ? '?type=' + type : '' %>">⬇ <%= t('export_csv') %></a><% if (KINDS.includes('openday')) { %><a class="b" href="/admin/openday/export.xlsx">⬇ Open Day Excel</a><% } %></div></div>
+<% if (A.query.deleted) { %><div class="flash ok"><%= t('deleted') %></div><% } %>
+<div class="rq-note">✉️ <% if (copyTo) { %><span><%= T('Her yeni talebin bilgi maili şu adrese de gider:', 'A copy of every new request is e-mailed to:') %> <b><%= copyTo %></b></span><% } else { %><span><%= T('Tüm taleplerin kopyalanacağı bir adres tanımlı değil.', 'No address receives a copy of every request.') %></span><% } %>
+  <% if (!smtp) { %><span style="color:#D9465C;font-weight:600"><%= T('Mail sunucusu (SMTP) ayarlanmadığı için şu an mail gitmiyor.', 'E-mails are not sent: SMTP is not set up.') %></span><% } %>
+  <% if (A.isAdmin) { %><a href="/admin/settings/email"><%= T('Mail ayarları', 'E-mail settings') %> →</a><% } %></div>
+
+<div class="rq-cards">
+  <a class="rq-c<%= !type ? ' on' : '' %>" style="--c:#26211D" href="<%= qs({ type: '', page: '' }) %>"><b><%= n(all.total) %></b><span><%= T('Tüm talepler', 'All requests') %></span><small><%= T('Son 7 gün', 'Last 7 days') %>: <%= n(all.week) %><% if (all.n) { %> · <i><%= n(all.n) %> <%= T('yeni', 'new') %></i><% } %></small></a>
+  <% KINDS.forEach(k => { const x = stats[k] || { total: 0, n: 0, week: 0 }; %>
+  <a class="rq-c<%= type === k ? ' on' : '' %>" style="--c:<%= K[k][1] %>" href="<%= qs({ type: k, page: '' }) %>"><b><%= n(x.total) %></b><span><%= K[k][0] %></span><small><%= T('7 gün', '7 days') %>: <%= n(x.week) %><% if (x.n) { %> · <i><%= n(x.n) %> <%= T('yeni', 'new') %></i><% } %></small></a>
+  <% }) %>
+</div>
+
+<div class="toolbar">
+  <form method="get" style="display:contents"><% if (type) { %><input type="hidden" name="type" value="<%= type %>"><% } %><% if (status) { %><input type="hidden" name="status" value="<%= status %>"><% } %><input class="search" type="search" name="q" value="<%= q %>" placeholder="<%= T('Ad, telefon, e-posta, başvuru no…', 'Name, phone, e-mail, reference…') %>"></form>
+  <div class="seg"><a href="<%= qs({ status: '', page: '' }) %>" class="<%= !status ? 'on' : '' %>"><%= t('all') %></a><% SUB_STATUS.forEach(s => { %><a href="<%= qs({ status: s, page: '' }) %>" class="<%= status === s ? 'on' : '' %>"><%= t('st_' + s) %></a><% }) %></div>
+</div>
+<div class="tbl-wrap">
+<% if (!rows.length) { %><div class="empty"><%= t('no_items') %></div><% } else { %>
+<table class="tbl resp">
+  <thead><tr><th><%= T('Kim', 'From') %></th><th><%= T('Talep', 'Request') %></th><th><%= t('status') %></th><th><%= T('Geldiği zaman', 'Received') %></th><th></th></tr></thead>
+  <tbody>
+  <% rows.forEach(r => { const od = r.kind === 'openday'; const k = K[r.kind] || K.contact; %>
+    <tr class="rowlink" data-href="<%= r.href %>">
+      <td><span class="t" style="<%= r.status === 'new' ? 'font-weight:700' : '' %>"><%= r.name || r.email || '—' %></span><div class="muted"><%= [r.phone, r.email].filter(Boolean).join(' · ') %></div></td>
+      <td><span class="rq-k" style="--c:<%= k[1] %>"><%= k[0] %></span><div class="muted" style="margin-top:4px"><%= r.extra || r.subject %><%= r.file ? ' · 📎 CV' : '' %><%= r.utm ? ' · ' + r.utm : '' %></div></td>
+      <td><span class="pill <%= od ? ODC[r.status] || '' : r.status %>"><%= od ? (ODS[r.status] || r.status) : t('st_' + r.status) %></span></td>
+      <td class="muted"><%= String(r.created_at).slice(0, 16) %><div><%= r.ref %></div></td>
+      <td><a class="rq-go" href="<%= r.href %>"><%= T('Detay', 'Details') %> →</a></td>
+    </tr>
+  <% }) %>
+  </tbody>
+</table>
+<% } %>
+</div>
+<% if (pages > 1) { %><div class="pager"><% if (page > 1) { %><a class="b sm" href="<%= qs({ page: page - 1 }) %>">← <%= t('previous') %></a><% } %><span><%= page %> / <%= pages %></span><% if (page < pages) { %><a class="b sm" href="<%= qs({ page: page + 1 }) %>"><%= t('next') %> →</a><% } %></div><% } %>
+<%- include('_bottom') %>

@@ -1,0 +1,58 @@
+<%- include('../partials/top') %>
+<%
+  const H = P.hero || {}, LB = P.labels || {}, CT = P.cta || {};
+  const qs = o => { const v = Object.assign({ topic: topic ? topic.slug : '', q }, o); const s = Object.entries(v).filter(([k, x]) => x).map(([k, x]) => k + '=' + encodeURIComponent(x)).join('&'); return '/blog' + (s ? '?' + s : ''); };
+  const ph = (p, cls) => p.image ? `<span class="${cls}"><img src="${esc(url(p.image))}" alt="" loading="lazy"></span>` : `<span class="${cls} ph" style="--k:${color(p.category)}"></span>`;
+%>
+<main class="blg">
+  <section class="bl-hero">
+    <div class="bw">
+      <nav class="crumbs" aria-label="Breadcrumb"><a href="/">Home</a><span>/</span><span>Blog</span></nav>
+      <h1><%- em(H.title || 'Guides for *AISA families*') %></h1>
+      <% if (H.lead) { %><p class="lead"><%= H.lead %></p><% } %>
+      <form class="srch" action="/blog" method="get" role="search">
+        <svg viewBox="0 0 24 24" width="20" height="20" fill="none" stroke="currentColor" stroke-width="1.8" aria-hidden="true"><circle cx="11" cy="11" r="7"/><path d="M20 20l-3.5-3.5"/></svg>
+        <% if (topic) { %><input type="hidden" name="topic" value="<%= topic.slug %>"><% } %>
+        <input type="search" name="q" value="<%= q %>" placeholder="<%= H.placeholder || 'What would you like to know?' %>" aria-label="Search the blog">
+        <button class="btn-d"><%= H.search_btn || 'Search' %></button>
+      </form>
+      <% const pop = (P.popular || []).filter(Boolean); if (pop.length) { %>
+      <div class="pqs"><small><%= H.popular_label || 'Popular:' %></small><% pop.forEach(x => { %><a href="/blog?q=<%= encodeURIComponent(x) %>"><%= x %><i>→</i></a><% }) %></div>
+      <% } %>
+    </div>
+  </section>
+
+  <% if (topics.length && !q) { %>
+  <section class="bw">
+    <h2 class="h3x"><%= LB.topics_title || 'Browse by topic' %></h2>
+    <div class="tps"><% topics.forEach(t => { %><a class="tp<%= topic && topic.slug === t.slug ? ' on' : '' %>" href="/blog?topic=<%= t.slug %>#latest" style="--k:<%= t.color %>"><b><%= t.name %></b><span><%= t.n %> <%= t.n === 1 ? String(LB.articles || 'articles').replace(/s$/, '') : (LB.articles || 'articles') %></span><i>→</i></a><% }) %></div>
+  </section>
+  <% } %>
+
+  <section class="bw" id="latest">
+    <div class="lh">
+      <h2 class="h3x"><% if (q) { %>“<%= q %>”<% } else { %><%= topic ? topic.name : (LB.latest_title || 'Latest guides') %><% } %></h2>
+      <div class="cats"><a class="cf<%= !topic ? ' on' : '' %>" href="<%= qs({ topic: '' }) %>#latest"><%= LB.all || 'All' %></a><% topics.forEach(t => { %><a class="cf<%= topic && topic.slug === t.slug ? ' on' : '' %>" href="<%= qs({ topic: t.slug }) %>#latest"><%= t.name %></a><% }) %></div>
+    </div>
+    <% if (!posts.length) { %>
+      <div class="empty"><p><%= LB.empty || 'No guides found.' %></p><a class="btn-d" href="/contact">Contact us →</a></div>
+    <% } else { %>
+    <div class="rows">
+      <% posts.forEach((p, i) => { %>
+      <a class="row" href="/blog/<%= p._slug %>">
+        <span class="rn"><%= String(i + 1).padStart(2, '0') %></span>
+        <div class="rt"><% if (p.category) { %><span class="ct" style="--k:<%= color(p.category) %>"><%= p.category %></span><% } %><h3><%= p.title %></h3><% if (p.excerpt) { %><p><%= p.excerpt %></p><% } %></div>
+        <span class="rmeta"><%= p.minutes %> <%= LB.min || 'min' %><small><%= fmtDate(p.date) %></small></span>
+        <%- ph(p, 'rim') %>
+      </a>
+      <% }) %>
+    </div>
+    <% if (more) { %><div class="more"><a class="btn-o" href="<%= qs({ page: page + 1 }) %>#latest"><%= LB.more || 'Show more' %></a></div><% } %>
+    <% } %>
+  </section>
+
+  <% if (CT.title) { %>
+  <section class="bw"><div class="bl-cta"><div><% if (CT.eyebrow) { %><p class="cte"><%= CT.eyebrow %></p><% } %><h3><%- em(CT.title) %></h3><% if (CT.text) { %><p><%= CT.text %></p><% } %></div><% if (CT.button) { %><a class="btn-y" href="<%= url(CT.url || '/admissions') %>"><%= CT.button %> →</a><% } %></div></section>
+  <% } %>
+</main>
+<%- include('../partials/bottom') %>

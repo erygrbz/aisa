@@ -1,0 +1,9 @@
+<%- include('../partials/top') %>
+<main class="demo on" id="d2">
+  <section class="a2h"><div class="wrap"><nav class="bc"><a href="/">Home</a><i>/</i><span><%= plain(title) %></span></nav>
+    <div class="g"><h1><%- em(P.hero.title) %></h1><div class="seg" data-seg="2"><% (P.years || []).filter(Boolean).forEach((y, i) => { %><button class="<%= i === 0 ? 'on' : '' %>" data-y="<%= y %>"><%= y %></button><% }) %></div></div></div></section>
+  <div class="wrap" id="a2W"></div>
+</main>
+<div class="lb" id="lb"><div class="tp"><div><b id="lbT"></b><span id="lbS"></span></div><div style="display:flex;gap:16px;align-items:center"><span id="lbC"></span><button class="x" data-lbx aria-label="Close">✕</button></div></div>
+  <div class="st"><button type="button" data-lbp aria-label="Previous">←</button><div class="im" id="lbI"></div><button type="button" data-lbn aria-label="Next">→</button></div><div class="th" id="lbTh"></div></div>
+<%- include('../partials/bottom') %>

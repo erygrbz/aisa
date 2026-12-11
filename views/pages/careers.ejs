@@ -1,0 +1,55 @@
+<%- include('../partials/top') %>
+<% const H = P.hero || {}; %>
+<main id="main">
+  <section class="k-hero"><div class="wrap">
+    <nav class="bc"><a href="/">Home</a><i>/</i><span><%= plain(title) %></span></nav>
+    <div class="g">
+      <div class="t rv"><span class="eyebrow"><%= H.eyebrow %></span>
+        <h1><%- em(H.title) %></h1>
+        <p class="lead"><%= H.lead %></p>
+        <div class="act"><% if (H.btn1) { %><a href="#jobs" class="btn d"><%= H.btn1 %></a><% } %><% if (H.btn2) { %><a href="#apply" class="btn o" data-pos="General application"><%= H.btn2 %></a><% } %></div></div>
+      <div class="k-img rv"><div class="ph t2"><%- img(H.image, H.eyebrow) %></div>
+        <div class="k-badge"><b id="kOpen"><%= jobs.length %></b><span><%- br(H.badge) %></span></div></div>
+    </div>
+  </div></section>
+  <section class="k-band"><div class="wrap">
+    <% (P.stats || []).forEach(s => { %><div><b><%= s.value %></b><small><%= s.label %></small></div><% }) %>
+  </div></section>
+
+  <section class="sec k-why" id="why"><div class="wrap">
+    <div class="top rv"><div><span class="eyebrow"><%= P.why.eyebrow %></span><h2 class="h2" style="margin-top:14px"><%- em(P.why.title) %></h2></div>
+      <p class="lead" style="max-width:440px"><%= P.why.text %></p></div>
+    <div class="g" id="kWhy"></div>
+  </div></section>
+
+  <section class="sec k-jobs" id="jobs"><div class="wrap">
+    <div class="top rv"><div><span class="eyebrow"><%= P.jobs.eyebrow %></span><h2 class="h2" style="margin-top:14px"><%- em(P.jobs.title) %></h2></div>
+      <p class="lead" style="max-width:420px"><%= P.jobs.text %></p></div>
+    <div class="k-fl"><div class="chips" id="kLv"></div><label class="k-srch"><svg width="16" height="16" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.6"><circle cx="11" cy="11" r="7"/><path d="M20 20l-4-4"/></svg><input id="kQ" type="search" placeholder="Search roles, e.g. maths" aria-label="Search roles"></label></div>
+    <div class="k-cats" id="kCat"></div>
+    <ul class="k-list" id="kList"></ul>
+    <p class="k-cnt" id="kCnt"></p>
+  </div></section>
+
+  <section class="sec k-pr" id="process"><div class="wrap">
+    <div class="rv"><span class="eyebrow"><%= P.process.eyebrow %></span><h2 class="h2" style="margin-top:14px"><%- em(P.process.title) %></h2></div>
+    <ol id="kPr"></ol>
+  </div></section>
+
+  <section class="sec k-vo" id="voices"><div class="wrap">
+    <div class="rv"><span class="eyebrow"><%= P.voices.eyebrow %></span><h2 class="h2" style="margin-top:14px"><%- em(P.voices.title) %></h2></div>
+    <div class="g" id="kVo"></div>
+  </div></section>
+
+  <section class="sec k-ap" id="apply"><div class="wrap g">
+    <div class="side rv"><span class="eyebrow"><%= P.apply.eyebrow %></span><h2 class="h2" style="margin-top:14px"><%- em(P.apply.title) %></h2>
+      <p class="lead" style="margin-top:20px"><%= P.apply.text %></p>
+      <ul><% (P.apply.bullets || []).filter(Boolean).forEach((b, i) => { %><li><b><%= i + 1 %></b><%= b %></li><% }) %></ul>
+      <% if (P.apply.contact) { %><div class="ct">Questions about a role?<br><b style="color:var(--ink);font-weight:500"><%= P.apply.contact %></b></div><% } %></div>
+    <form class="k-form rv" id="kForm" novalidate></form>
+  </div></section>
+</main>
+
+<div class="dr" id="kDr" aria-hidden="true"><div class="bk" data-close></div><aside class="pn" role="dialog" aria-modal="true" aria-label="Position details"></aside></div>
+<div class="toast" id="toast"></div>
+<%- include('../partials/bottom', { pd: Object.assign({}, pd, { privacyUrl: legalUrl }) }) %>

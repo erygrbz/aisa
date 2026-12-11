@@ -1,0 +1,74 @@
+<%- include('../partials/top', { home: true, title: '', description: P.seo && P.seo.description }) %>
+
+<!-- HERO SLIDER (rendered by home.js from page data) -->
+<section class="hero" id="hero" aria-roledescription="carousel" aria-label="Highlights"></section>
+
+<!-- LEVELS -->
+<section class="hks" id="kademeler">
+  <div class="wrap">
+    <div class="hks-head reveal"><div><span class="eyebrow"><%= P.levels.eyebrow %></span><h2 class="h2" style="margin-top:14px"><%- em(P.levels.title) %></h2></div>
+      <p><%= P.levels.text %></p></div>
+    <div class="hks-grid">
+      <% LV.forEach(l => { %>
+      <article class="hk reveal" id="k-<%= l.key %>" style="--lc:<%= l.color %>"><div class="media lt-<%= l.key %>"><%- img(l.home_image, l.name) %><span class="tone"></span></div><span class="hk-l"><%= l.letter %></span>
+        <div class="body"><small><%= l.age_label %></small><h3><%= l.name %></h3><p><%= l.home_text %></p><div class="hk-ft"><a href="/<%= l._slug %>" class="hk-go"><%= P.levels.explore_label || 'Explore' %> <span class="ar">→</span></a><button class="hk-ap" data-apply="<%= l.key %>"><%= P.levels.apply_label || 'Apply' %></button></div></div></article>
+      <% }) %>
+    </div>
+  </div>
+</section>
+
+<!-- WELCOME -->
+<section class="w2" id="okulumuz"><div class="wrap">
+  <div class="w2-top reveal">
+    <% const WQ = String(P.welcome.quote || '').trim(), WE = String(P.welcome.eyebrow || '').trim(), WN = String(P.welcome.sign_name || '').trim(), WR = String(P.welcome.sign_role || '').trim(); %>
+    <% if (WE) { %><span class="eyebrow"><%= WE %></span><% } %>
+    <% if (WQ) { %><p<%- WE ? '' : ' class="ne"' %>><%- em(WQ, ['a', 'b']) %></p><% } %>
+    <% if (WN || WR) { %><div class="sg"><%= WN %><% if (WN && WR) { %> · <% } %><%= WR %></div><% } %>
+  </div>
+  <div class="w2-cards">
+    <% (P.welcome.cards || []).forEach((c, i) => { const l = LV[i % LV.length] || {}; %>
+    <div class="w2-c noise reveal<%= l.light_bg ? ' y' : '' %>" style="--k:<%= l.color %>"><span class="lt"><%= l.letter %></span><span class="k"><%= c.kicker %></span><b data-n="<%= +c.number || 0 %>">0</b><h4><%= c.title %></h4><p><%= c.text %></p></div>
+    <% }) %>
+  </div>
+</div></section>
+
+<!-- NEWS & NOTICES -->
+<section class="nA" id="haberler">
+  <div class="wrap">
+    <div class="nA-head reveal">
+      <span class="eyebrow"><%= P.news.eyebrow %></span>
+      <h2 class="h2" style="margin-top:14px"><%- em(P.news.title) %></h2>
+      <div class="nA-chips" id="nAc"></div>
+    </div>
+    <div class="nA-g">
+      <div class="nA-tl" id="nAtl"></div>
+      <aside class="nA-pano reveal">
+        <div class="ph"><span class="eyebrow"><%= P.news.board_eyebrow %></span><h3><%- em(P.news.board_title) %></h3><p><%= P.news.board_text %></p><div class="bars"><% LV.forEach(l => { %><i style="background:<%= l.color %>"></i><% }) %></div></div>
+        <div id="nApa"></div>
+        <a href="/events" class="all"><%= P.news.board_all %></a>
+      </aside>
+    </div>
+  </div>
+</section>
+
+<!-- PARENT VIDEOS -->
+<section class="vl" id="referanslar">
+  <div class="wrap">
+    <div class="vl-head reveal">
+      <div><span class="eyebrow"><%= P.testimonials.eyebrow %></span><h2 class="h2" style="margin-top:14px"><%- em(P.testimonials.title) %></h2></div>
+      <div class="vl-nav"><button id="vlP" aria-label="Previous">←</button><button id="vlN" aria-label="Next">→</button></div>
+    </div>
+  </div>
+  <div class="vl-track reveal" id="vlT"></div>
+</section>
+
+<!-- APPLICATION -->
+<section class="ab" id="basvuru">
+  <div class="wrap">
+    <div class="ab-head reveal"><div><span class="eyebrow"><%= P.apply.eyebrow %></span><h2 class="h2" style="margin-top:14px"><%- em(P.apply.title) %></h2></div>
+      <p><%= P.apply.text %></p></div>
+    <div class="ab-card reveal" id="abCard"><aside class="ab-side" id="abSide"></aside><div class="ab-main" id="abMain"></div></div>
+  </div>
+</section>
+
+<%- include('../partials/bottom', { home: true, js: 'home' }) %>

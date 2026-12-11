@@ -1,0 +1,43 @@
+<%- include('../partials/top') %>
+<%
+  const H = P.hero || {}, E = P.end || {};
+  const SEC = (P.sections || []).filter(s => s.title || s.text);
+  const lvl = k => LV.find(x => x.key === k);
+  const kc = k => { const l = lvl(k); return l ? l.color : 'var(--taupe)'; };
+  const kd = k => { const l = lvl(k); return l ? (l.light_bg ? (l.color_dark || l.color) : l.color) : 'var(--taupe-d)'; };
+  const TN = ['t3', 't4', 't2', 't4'];
+  const n2 = i => String(i + 1).padStart(2, '0');
+  const paras = t => String(t || '').trim().split(/\r?\n\s*\r?\n/).map(x => x.trim()).filter(Boolean);
+  const sid = s => 'sl-' + slugify(s.title || '');
+%>
+<main class="demo on">
+  <section class="b2-hero<%= H.image ? ' has-img' : '' %>"><% if (H.image) { %><div class="bg"><%- img(H.image, plain(H.big || title)) %></div><% } %><div class="wrap">
+    <nav class="bc"><a href="/">Home</a><i>/</i><span><%= plain(title) %></span></nav>
+    <% if (H.big) { %><div class="big rv"><%- em(String(H.big).trim()) %></div><% } %>
+    <div class="row rv"><% if (H.title) { %><h2><%- em(H.title) %></h2><% } else { %><span></span><% } %>
+      <div><% paras(H.intro).forEach(t => { %><p><%= t %></p><% }) %>
+        <% if (H.show_index !== false && SEC.length) { %><div class="dots"><% SEC.forEach(s => { %><a href="#<%= sid(s) %>" style="--k:<%= kc(s.level) %>"><i></i><%= s.title %></a><% }) %></div><% } %></div></div>
+  </div><div class="strip4"><% LV.forEach(l => { %><i style="background:<%= l.color %>"></i><% }) %></div></section>
+
+  <% if (SEC.length) { %>
+  <section class="b2-stack"><div class="wrap">
+    <% SEC.forEach((s, i) => { const ch = (s.chips || []).filter(c => String(c || '').trim()); %>
+    <article class="b2-c rv" id="<%= sid(s) %>" style="--i:<%= i %>;--k:<%= kc(s.level) %>;--k2:<%= kd(s.level) %>">
+      <div class="ph <%= TN[i % 4] %>"><%- img(s.image, s.title) %></div>
+      <div class="tx"><div class="b2h"><small><%= plain(H.big || title) %> · <%= n2(i) %></small><b><%= n2(i) %></b></div>
+        <h3><%= s.title %></h3><% if (s.tagline) { %><div class="tg"><%= s.tagline %></div><% } %>
+        <% paras(s.text).forEach(t => { %><p><%= t %></p><% }) %>
+        <% if (ch.length) { %><div class="chips"><% ch.forEach(c => { %><span><%= c %></span><% }) %></div><% } %></div>
+    </article>
+    <% }) %>
+  </div></section>
+  <% } %>
+
+  <% if (E.title || E.text) { %>
+  <section class="b2-end"><div class="wrap">
+    <h2 class="rv"><%- em(E.title) %></h2>
+    <div class="r rv"><% if (E.text) { %><p><%= E.text %></p><% } %><div class="act"><% if ((E.btn1 || {}).label) { %><a href="<%= url(E.btn1.url) %>" class="btn d"><%= E.btn1.label %></a><% } %><% if ((E.btn2 || {}).label) { %><a href="<%= url(E.btn2.url) %>" class="btn o"><%= E.btn2.label %></a><% } %></div></div>
+  </div></section>
+  <% } %>
+</main>
+<%- include('../partials/bottom') %>

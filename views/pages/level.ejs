@@ -1,0 +1,54 @@
+<%- include('../partials/top') %>
+<%
+  const H = l.hero || {}, SN = l.subnav || {}, AP = l.approach || {}, DY = l.day || {}, PR = l.programme || {}, GR = l.groups || {}, PV = l.parents || {}, FQ = l.faq || {}, CT = l.cta || {};
+  const applyUrl = '/admissions?lv=' + l.key, visitUrl = '/contact?topic=visit';
+%>
+<main id="main">
+  <section class="a-hero"><div class="wrap">
+    <nav class="bc"><a href="/">Home</a><i>/</i><a href="<%= url((S.header || {}).levels_url, '/#kademeler') %>"><%= (S.header || {}).levels_label || 'Levels' %></a><i>/</i><span><%= l.name %></span></nav>
+    <div class="g">
+      <div class="t rv"><span class="eyebrow"><%= H.eyebrow %></span><h1 style="margin-top:14px"><%- em(H.title) %></h1>
+        <p class="lead"><%= H.lead %></p>
+        <div class="act"><a href="<%= applyUrl %>" class="btn d"><%= H.apply_label || 'Apply →' %></a><% if (H.visit_label) { %><a href="<%= visitUrl %>" class="btn o"><%= H.visit_label %></a><% } %></div></div>
+      <div class="a-img ph rv"><%- img(H.image, l.name) %><% if (String(H.video || '').trim()) { %><button class="play" aria-label="Play film" data-video="<%= H.video %>" data-vtitle="<%= H.caption %>"><svg width="16" height="16" viewBox="0 0 14 14"><path d="M3 1.5l9 5.5-9 5.5z" fill="currentColor"/></svg></button><% } %><% if (H.caption) { %><span class="cap"><%= H.caption %></span><% } %></div>
+    </div>
+  </div></section>
+  <% if ((l.facts || []).length) { %>
+  <section class="a-facts"><div class="wrap">
+    <% l.facts.forEach(f => { %><div><b><%= f.value %></b><small><%= f.label %></small></div><% }) %>
+  </div></section>
+  <% } %>
+  <nav class="a-sub" id="aSub"><div class="wrap">
+    <a href="#a-approach" class="on"><%= SN.approach || 'Our approach' %></a><a href="#a-day"><%= SN.day || 'A day with us' %></a><a href="#a-ages"><%= SN.ages || 'Grades' %></a><% if ((pd.pv || []).length) { %><a href="#a-parents"><%= SN.parents || 'Parents' %></a><% } %><a href="#a-faq"><%= SN.faq || 'FAQ' %></a><a href="<%= applyUrl %>" class="ap"><%= SN.apply || 'Apply' %></a>
+  </div></nav>
+  <section class="a-sec a-ap" id="a-approach"><div class="wrap g">
+    <div class="rv"><span class="eyebrow"><%= AP.eyebrow %></span><h2 class="h2" style="margin-top:14px"><%- em(AP.title) %></h2>
+      <p class="lead"><%= AP.text %></p>
+      <% if (AP.quote) { %><blockquote><%= AP.quote %><small><%= AP.quote_by %></small></blockquote><% } %></div>
+    <div class="imgs rv"><div class="ph t3"><%- img(AP.image1, l.name) %></div><div class="ph t4"><%- img(AP.image2, l.name) %></div></div>
+  </div></section>
+  <section class="a-sec a-day" id="a-day"><div class="wrap">
+    <div class="hd2 rv"><div><span class="eyebrow"><%= DY.eyebrow %></span><h2 class="h2" style="margin-top:14px"><%- em(DY.title) %></h2></div><p class="lead" style="max-width:420px"><%= DY.lead %></p></div>
+    <ol class="a-tl rv" id="aTl" style="--n:<%= Math.max(1, (DY.items || []).length) %>"></ol>
+  </div></section>
+  <section class="a-sec a-ag" id="a-ages"><div class="wrap g">
+    <div class="rv"><span class="eyebrow"><%= GR.eyebrow %></span><h2 class="h2" style="margin-top:14px"><%- em(GR.title) %></h2>
+      <div class="a-tabs" id="aTabs" role="tablist"></div><div class="a-tp" id="aTp"></div></div>
+    <div class="ph t3 rv"><%- img(GR.image, l.name) %></div>
+  </div></section>
+  <% if ((pd.pv || []).length) { %>
+  <section class="a-sec a-pv" id="a-parents"><div class="wrap">
+    <div class="rv"><span class="eyebrow"><%= PV.eyebrow %></span><h2 class="h2" style="margin-top:14px"><%- em(PV.title) %></h2></div>
+    <div class="g" id="aPv" style="--n:<%= Math.min((pd.pv || []).length, 4) %>"></div>
+  </div></section>
+  <% } %>
+  <section class="a-sec a-fq" id="a-faq"><div class="wrap g">
+    <div class="rv"><span class="eyebrow"><%= FQ.eyebrow %></span><h2 class="h2" style="margin-top:14px"><%- em(FQ.title) %></h2><p class="lead" style="margin-top:20px"><%= FQ.lead %></p></div>
+    <div class="faq rv" id="aFq"></div>
+  </div></section>
+  <section class="a-cta" id="a-apply"><div class="wrap"><div class="in rv">
+    <div><h3><%- em(CT.title) %></h3><p><%= CT.text %></p></div>
+    <div class="act"><a href="<%= applyUrl %>" class="btn w"><%= CT.apply_label || 'Apply →' %></a><% if (CT.visit_label) { %><a href="<%= visitUrl %>" class="btn o"><%= CT.visit_label %></a><% } %></div></div></div></section>
+  <section class="a-nx"><div class="wrap"><h6><%= l.next_title || 'Continue the journey' %></h6><div class="lvs" data-lvs></div></div></section>
+</main>
+<%- include('../partials/bottom') %>

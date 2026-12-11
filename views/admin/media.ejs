@@ -1,0 +1,45 @@
+<%- include('_top', { pageTitle: A.t('media'), crumbs: [[A.t('media')]] }) %>
+<div class="ph-h"><div><h1><%= A.t('media_library') %></h1><p><%= A.t('storage_note') %></p></div></div>
+<label class="drop" id="drop"><input type="file" multiple id="fin"><b><%= A.t('upload_drop') %></b><small>JPG, PNG, WEBP, GIF, PDF, Word, Excel, ZIP, MP4 · max 64 MB</small></label>
+<div class="toolbar" style="margin-top:16px"><input class="search" type="search" id="mq" placeholder="<%= A.t('search') %>"><span id="mcount" style="color:var(--taupe);font-size:13px"></span></div>
+<div class="mgrid" id="mgrid"></div>
+<div class="pager" id="mpager"></div>
+<div class="mm" id="mdet"><div class="box"><div class="hd"><h3 id="mdT"></h3><button class="b sm ic" data-x aria-label="Close">✕</button></div><div class="bd"><div class="mdet"><div class="pv" id="mdP"></div><div><dl id="mdL"></dl>
+  <div class="fl" style="margin-top:16px"><label for="mdA"><%= A.t('alt_text') %></label><input id="mdA" type="text"></div>
+  <div style="display:flex;gap:8px;flex-wrap:wrap;margin-top:14px"><button class="b d" id="mdS"><%= A.t('save') %></button><button class="b" id="mdC"><%= A.t('copy_url') %></button><a class="b" id="mdO" target="_blank"><%= A.t('view') %> ↗</a><button class="b dl" id="mdD"><%= A.t('delete') %></button></div>
+  <p class="help" style="margin-top:12px;color:var(--taupe);font-size:12px"><%= A.t('media_in_use_hint') %></p></div></div></div></div></div>
+<script>
+document.addEventListener('DOMContentLoaded', function () {
+  var A = window.ADMIN, t = A.t, esc = A.esc, q = A.q;
+  var page = 1, query = '', items = [], cur = null;
+  function load() {
+    fetch('/admin/media.json?page=' + page + '&q=' + encodeURIComponent(query), { credentials: 'same-origin' }).then(function (r) { return r.json(); }).then(function (res) {
+      items = res.items;
+      q('#mcount').textContent = res.total + ' ' + t('items');
+      q('#mgrid').innerHTML = items.length ? items.map(function (m, i) { return '<button type="button" class="mi" data-i="' + i + '"><div class="th">' + (/^image\//.test(m.mime) ? '<img src="' + esc(m.url) + '" alt="" loading="lazy">' : '<span class="ext">' + A.ext(m.url) + '</span>') + '</div><div class="nm">' + esc(m.name) + '</div></button>'; }).join('') : '<p class="empty" style="grid-column:1/-1">' + t('no_items') + '</p>';
+      q('#mpager').innerHTML = res.pages > 1 ? (page > 1 ? '<button class="b sm" data-p="' + (page - 1) + '">← ' + t('previous') + '</button>' : '') + '<span>' + page + ' / ' + res.pages + '</span>' + (page < res.pages ? '<button class="b sm" data-p="' + (page + 1) + '">' + t('next') + ' →</button>' : '') : '';
+    });
+  }
+  q('#mpager').addEventListener('click', function (e) { var b = e.target.closest('[data-p]'); if (b) { page = +b.dataset.p; load(); } });
+  var tm; q('#mq').addEventListener('input', function (e) { clearTimeout(tm); tm = setTimeout(function () { query = e.target.value; page = 1; load(); }, 250); });
+  var fin = q('#fin'), drop = q('#drop');
+  fin.addEventListener('change', function () { if (fin.files.length) A.upload(fin.files, function () { page = 1; load(); }); fin.value = ''; });
+  ['dragenter', 'dragover'].forEach(function (ev) { drop.addEventListener(ev, function (e) { e.preventDefault(); drop.classList.add('ov'); }); });
+  ['dragleave', 'drop'].forEach(function (ev) { drop.addEventListener(ev, function (e) { e.preventDefault(); drop.classList.remove('ov'); if (ev === 'drop' && e.dataTransfer.files.length) A.upload(e.dataTransfer.files, function () { page = 1; load(); }); }); });
+  var det = q('#mdet');
+  q('#mgrid').addEventListener('click', function (e) {
+    var b = e.target.closest('.mi'); if (!b) return; cur = items[+b.dataset.i];
+    q('#mdT').textContent = cur.name;
+    q('#mdP').innerHTML = /^image\//.test(cur.mime) ? '<img src="' + esc(cur.url) + '" alt="">' : /^video\//.test(cur.mime) ? '<video src="' + esc(cur.url) + '" controls style="max-width:100%"></video>' : '<span class="ext" style="font-size:20px;font-weight:600;color:var(--taupe-d)">' + A.ext(cur.url) + '</span>';
+    q('#mdL').innerHTML = '<div><dt>' + t('file') + '</dt><dd>' + esc(cur.url) + '</dd></div><div><dt>' + t('size') + '</dt><dd>' + A.fmtSize(cur.size) + ' · ' + esc(cur.mime) + '</dd></div><div><dt>' + t('date') + '</dt><dd>' + esc(String(cur.date).slice(0, 16)) + '</dd></div>';
+    q('#mdA').value = cur.alt || ''; q('#mdO').href = cur.url;
+    det.classList.add('open');
+  });
+  det.addEventListener('click', function (e) { if (e.target === det || e.target.closest('[data-x]')) det.classList.remove('open'); });
+  q('#mdS').onclick = function () { A.post('/admin/media/' + cur.id, { alt: q('#mdA').value }).then(function (r) { A.toast(r.ok ? t('saved') : t('save_error'), !r.ok); if (r.ok) cur.alt = q('#mdA').value; }); };
+  q('#mdC').onclick = function () { var u = location.origin + cur.url; (navigator.clipboard ? navigator.clipboard.writeText(u) : Promise.reject()).then(function () { A.toast(t('copied')); }, function () { prompt('URL', u); }); };
+  q('#mdD').onclick = function () { if (!confirm(t('confirm_delete'))) return; A.post('/admin/media/' + cur.id + '/delete', {}).then(function (r) { det.classList.remove('open'); A.toast(r.ok ? t('deleted') : t('save_error'), !r.ok); load(); }); };
+  load();
+});
+</script>
+<%- include('_bottom') %>

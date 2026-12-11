@@ -1,0 +1,69 @@
+<%- include('_top', { pageTitle: A.t('users'), crumbs: [[A.L({ tr: 'Kullanıcılar ve yetkiler', en: 'Users & permissions' }), '/admin/users'], [u.id ? u.name : A.t('add_new')]] }) %>
+<% const { t, L } = A; const T = (tr, en) => L({ tr, en }); const self = u.id === A.user.id; const S = new Set(sel || []); %>
+<style>
+.pm{margin-top:22px;border-top:1px solid var(--sand);padding-top:22px}
+.pm h3{font-size:18px;margin-bottom:4px}
+.pm .sub{color:var(--taupe-d);font-size:13px;margin-bottom:14px}
+.pm-pre{display:flex;gap:8px;flex-wrap:wrap;margin-bottom:16px}
+.pm-g{display:grid;grid-template-columns:repeat(2,minmax(0,1fr));gap:12px}
+.pm-c{border:1px solid var(--stone);border-radius:16px;padding:14px 16px;background:var(--white)}
+.pm-c header{display:flex;justify-content:space-between;align-items:center;margin-bottom:8px;gap:8px}
+.pm-c header b{font-size:14px}
+.pm-c header button{font-size:12px;color:var(--taupe-d);text-decoration:underline;text-decoration-color:var(--stone)}
+.pm-c label{display:flex;gap:10px;align-items:flex-start;padding:7px 0;font-size:13.5px;cursor:pointer;border-top:1px solid var(--sand);line-height:1.35}
+.pm-c label:first-of-type{border-top:0}
+.pm-c input{width:18px;height:18px;accent-color:#26211D;flex:none;margin-top:1px}
+.pm-c label.sub2{padding-left:28px;color:var(--taupe-d)}
+.pm-adm{background:var(--ok-bg);color:var(--ok);border-radius:14px;padding:14px 16px;font-size:13.5px}
+.pm-n{font-size:12.5px;color:var(--taupe-d);margin-left:auto;align-self:center}
+@media (max-width:900px){.pm-g{grid-template-columns:1fr}}
+</style>
+<div class="ph-h"><div><h1><%= u.id ? u.name : t('add_new') %></h1></div><div class="acts"><a class="b" href="/admin/users">← <%= t('back') %></a></div></div>
+<% if (error) { %><div class="flash err"><%= error %></div><% } %>
+<form class="card" method="post" action="/admin/users/<%= u.id || 'new' %>" style="max-width:980px" id="uf">
+  <input type="hidden" name="_csrf" value="<%= A.csrf %>">
+  <div class="fm-row">
+    <div class="fl"><label for="nm"><%= t('name') %></label><input id="nm" type="text" name="name" value="<%= u.name %>" required></div>
+    <div class="fl"><label for="em"><%= t('email') %></label><input id="em" type="email" name="email" value="<%= u.email %>" required autocomplete="off"></div>
+    <div class="fl"><label for="rl"><%= T('Hesap türü', 'Account type') %></label><select id="rl" name="role" <%= self ? 'disabled' : '' %>><option value="editor" <%= u.role !== 'admin' ? 'selected' : '' %>><%= T('Kullanıcı — seçtiğiniz bölümleri görür', 'User — sees only the areas you choose') %></option><option value="admin" <%= u.role === 'admin' ? 'selected' : '' %>><%= T('Yönetici — tam yetki', 'Administrator — full access') %></option></select></div>
+    <div class="fl"><label for="lg"><%= t('language') %></label><select id="lg" name="lang"><option value="tr" <%= u.lang === 'tr' ? 'selected' : '' %>>Türkçe</option><option value="en" <%= u.lang === 'en' ? 'selected' : '' %>>English</option></select></div>
+    <div class="fl"><label for="pw"><%= u.id ? t('new_password') : t('password') %></label><input id="pw" type="password" name="password" minlength="8" autocomplete="new-password" <%= u.id ? '' : 'required' %>><div class="help"><%= u.id ? t('new_password_help') : t('password_short') %></div></div>
+    <div class="fl"><span class="lb">&nbsp;</span><label class="sw"><input type="checkbox" name="active" value="1" <%= u.active ? 'checked' : '' %> <%= self ? 'disabled' : '' %>><i></i><span><%= t('active') %></span></label></div>
+  </div>
+
+  <div class="pm">
+    <h3><%= T('Yetkiler', 'Permissions') %></h3>
+    <div class="pm-adm" id="pmA" <%= u.role === 'admin' ? '' : 'hidden' %>>✓ <%= T('Yöneticiler panelin tamamını görür: tüm bölümler, ayarlar, yapay zeka ve CRM ayarları, kullanıcılar.', 'Administrators see the whole panel: every area, all settings, AI and CRM settings and users.') %></div>
+    <div id="pmU" <%= u.role === 'admin' ? 'hidden' : '' %>>
+      <p class="sub"><%= T('Bu kullanıcı panelde yalnızca işaretlediğiniz bölümleri görür. Menüde diğerleri hiç görünmez; adresi bilse bile açamaz.', 'This user only sees the areas you tick. Others are hidden from the menu and blocked even by direct link.') %></p>
+      <div class="pm-pre">
+        <button type="button" class="b sm" data-pre="admissions">🎓 <%= T('Kabul ofisi', 'Admissions office') %></button>
+        <button type="button" class="b sm" data-pre="content">✎ <%= T('İçerik editörü', 'Content editor') %></button>
+        <button type="button" class="b sm" data-pre="all"><%= T('Hepsini seç', 'Select all') %></button>
+        <button type="button" class="b sm" data-pre="none"><%= T('Hiçbiri', 'None') %></button>
+        <span class="pm-n" id="pmN"></span>
+      </div>
+      <div class="pm-g">
+        <% CAT.forEach(g => { if (!g.items.length) return; %>
+          <div class="pm-c"><header><b><%= L(g.label) %></b><button type="button" data-grp><%= T('tümü', 'all') %></button></header>
+            <% g.items.forEach(i => { %><label class="<%= i.needs ? 'sub2' : '' %>"><input type="checkbox" name="perms" value="<%= i.k %>" <%= S.has(i.k) ? 'checked' : '' %> data-needs="<%= i.needs || '' %>"><span><%= L(i.label) %></span></label><% }) %>
+          </div>
+        <% }) %>
+      </div>
+    </div>
+  </div>
+  <button class="b d" style="margin-top:20px"><%= t('save') %></button>
+</form>
+<script>
+(function(){
+var P=<%- JSON.stringify(PRESETS) %>;var f=document.getElementById('uf');var boxes=[].slice.call(f.querySelectorAll('input[name=perms]'));
+function count(){var n=boxes.filter(function(b){return b.checked}).length;document.getElementById('pmN').textContent=n+' / '+boxes.length+' <%= T('yetki seçili', 'selected') %>'}
+function deps(){boxes.forEach(function(b){if(b.dataset.needs){var p=f.querySelector('input[value="'+b.dataset.needs+'"]');b.disabled=!p.checked;if(!p.checked)b.checked=false}});count()}
+f.querySelectorAll('[data-pre]').forEach(function(btn){btn.onclick=function(){var s=P[btn.dataset.pre]||[];boxes.forEach(function(b){b.checked=s.indexOf(b.value)>=0});deps()}});
+f.querySelectorAll('[data-grp]').forEach(function(btn){btn.onclick=function(){var bs=[].slice.call(btn.closest('.pm-c').querySelectorAll('input'));var on=!bs.every(function(b){return b.checked});bs.forEach(function(b){b.checked=on});deps()}});
+boxes.forEach(function(b){b.onchange=deps});
+var rl=document.getElementById('rl');rl.onchange=function(){var a=rl.value==='admin';document.getElementById('pmA').hidden=!a;document.getElementById('pmU').hidden=a};
+deps();
+})();
+</script>
+<%- include('_bottom') %>

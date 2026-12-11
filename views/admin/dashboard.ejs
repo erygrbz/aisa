@@ -1,0 +1,42 @@
+<%- include('_top', { pageTitle: A.t('dashboard'), crumbs: [[A.t('dashboard')]] }) %>
+<% const { t, L, schema: SC } = A; const can = A.can; const c = k => (counts[k] || { n: 0, total: 0 }); %>
+<div class="ph-h"><div><h1><%= t('welcome') %>, <%= A.user.name.split(' ')[0] %>.</h1><p><%= A.lang === 'tr' ? 'Sitenin tüm içeriğini buradan yönetebilirsiniz.' : 'Manage every part of the website from here.' %></p></div>
+  <div class="acts"><% if (can('c:news')) { %><a class="b" href="/admin/c/news/new">+ <%= L(SC.collections.news.label) %></a><% } %><% if (can('c:events')) { %><a class="b" href="/admin/c/events/new">+ <%= L(SC.collections.events.label) %></a><% } %><a class="b d" href="/" target="_blank"><%= t('view_site') %> ↗</a></div></div>
+
+<% const ST = [['application', '/admin/crm', 'var(--oo)', t('new_applications'), 'crm'], ['contact', '/admin/inbox?type=contact', 'var(--ilk)', t('new_messages'), 'inbox'], ['openday', '/admin/inbox?type=openday', 'var(--orta)', L({ tr: 'Yeni Open Day kaydı', en: 'New Open Day registrations' }), 'openday'], ['newsletter', '/admin/inbox?type=newsletter', 'var(--lise)', t('subscribers'), 'inbox']].filter(x => can(x[4])); %>
+<% if (ST.length) { %><div class="grid g4" style="margin-bottom:22px">
+  <% ST.forEach(([k, href, col, label]) => { %><a class="stat" href="<%= href %>" style="--k:<%= col %>"><b><%= k === 'newsletter' ? c(k).total : c(k).n %></b><span><%= label %></span><small><% if (k !== 'newsletter') { %><%= t('total') %>: <%= c(k).total %><% } else { %>&nbsp;<% } %></small></a><% }) %>
+</div><% } %>
+
+<% if (ST.length || can('c:events')) { %><div class="grid g2" style="margin-bottom:22px;align-items:start">
+  <% if (ST.length) { %><div class="card"><h3><%= t('recent_submissions') %></h3>
+    <% if (!recent.length) { %><p class="empty" style="padding:20px"><%= t('no_items') %></p><% } else { %>
+    <table class="tbl resp"><tbody>
+      <% const KL = { application: L({ tr: 'Online başvuru', en: 'Online application' }), landing: L({ tr: 'Landing · ziyaret', en: 'Landing · visit' }), price: L({ tr: 'Ücret bilgisi', en: 'Fee info' }), openday: 'Open Day', contact: L({ tr: 'İletişim', en: 'Contact' }), job: L({ tr: 'İş başvurusu', en: 'Job application' }), newsletter: L({ tr: 'Bülten', en: 'Newsletter' }) }; %>
+      <% recent.forEach(r => { const od = r.kind === 'openday'; %><tr class="rowlink" data-href="<%= r.href %>"><td><span class="t"><%= r.name || r.subject %></span><div class="muted"><%= KL[r.kind] || r.kind %> · <%= r.extra || r.subject %></div></td><td style="text-align:right;white-space:nowrap"><span class="pill <%= od ? (r.status === 'new' ? 'new' : 'in_progress') : r.status %>"><%= od ? (r.status === 'new' ? t('st_new') : r.status) : t('st_' + r.status) %></span><div class="muted"><%= String(r.created_at).slice(0, 16) %></div></td></tr><% }) %>
+    </tbody></table>
+    <p style="margin-top:12px"><a class="lnk" href="/admin/inbox"><%= t('inbox') %> →</a></p><% } %>
+  </div><% } %>
+  <% if (can('c:events')) { %><div class="card"><h3><%= t('upcoming_events') %></h3>
+    <% if (!events.length) { %><p class="empty" style="padding:20px"><%= t('no_items') %></p><% } else { %>
+    <table class="tbl"><tbody>
+      <% events.forEach(e => { %><tr class="rowlink" data-href="/admin/c/events/<%= e._id %>"><td style="width:90px" class="muted"><%= fmtDate(e.date, 'short') %></td><td><span class="t"><%= e.title %></span><div class="muted"><%= e.time %><%= e.location ? ' · ' + e.location : '' %></div></td></tr><% }) %>
+    </tbody></table><% } %>
+    <p style="margin-top:12px"><a class="lnk" href="/admin/c/events"><%= L(SC.collections.events.label) %> →</a></p>
+  </div><% } %>
+</div><% } %>
+
+<% const QP = Object.entries(SC.pages).filter(([k]) => can('page:' + k)); if (QP.length) { %><div class="card" style="margin-bottom:22px"><h3><%= t('quick_edit') %></h3>
+  <div class="tiles">
+    <% QP.forEach(([k, d]) => { %><a class="tile" href="/admin/pages/<%= k %>"><b><%= L(d.label) %></b><small><%= d.url %></small></a><% }) %>
+  </div>
+</div><% } %>
+
+<% if (changed.length) { %>
+<div class="card"><h3><%= t('last_update') %></h3>
+  <table class="tbl resp"><tbody>
+  <% changed.forEach(r => { const d = SC.collections[r.type]; if (!d) return; %><tr class="rowlink" data-href="/admin/c/<%= r.type %>/<%= r.id %>"><td><span class="t"><%= r.title || '—' %></span><div class="muted"><%= L(d.label) %></div></td><td class="muted" style="text-align:right"><%= String(r.updated_at).slice(0, 16) %></td></tr><% }) %>
+  </tbody></table>
+</div>
+<% } %>
+<%- include('_bottom') %>

@@ -1,0 +1,18 @@
+<%- include('_top', { pageTitle: A.t('users'), crumbs: [[A.L({ tr: 'Kullanıcılar ve yetkiler', en: 'Users & permissions' })]] }) %>
+<% const { t, L } = A; const LBL = Object.fromEntries(CAT.flatMap(g => g.items.map(i => [i.k, L(i.label).split(' — ')[0].split(':')[0]]))); const TOTAL = CAT.reduce((a, g) => a + g.items.length, 0); %>
+<div class="ph-h"><div><h1><%= L({ tr: 'Kullanıcılar ve yetkiler', en: 'Users & permissions' }) %></h1><p><%= A.lang === 'tr' ? 'Yöneticiler her şeyi görür. Diğer kullanıcılar yalnızca sizin seçtiğiniz bölümleri görür — kullanıcıya tıklayıp yetkilerini düzenleyin.' : 'Administrators see everything. Other users only see the areas you choose — click a user to edit their permissions.' %></p></div>
+  <div class="acts"><a class="b d" href="/admin/users/new">+ <%= t('add_new') %></a></div></div>
+<% if (A.query.saved) { %><div class="flash ok"><%= t('user_saved') %></div><% } %>
+<div class="tbl-wrap"><table class="tbl resp">
+  <thead><tr><th><%= t('name') %></th><th><%= L({ tr: 'Yetkiler', en: 'Permissions' }) %></th><th><%= t('status') %></th><th><%= A.lang === 'tr' ? 'Son giriş' : 'Last sign-in' %></th><th></th></tr></thead>
+  <tbody>
+  <% users.forEach(u => { %><tr class="rowlink" data-href="/admin/users/<%= u.id %>">
+    <td><span class="t"><%= u.name %></span><div class="muted"><%= u.email %></div></td>
+    <td><% if (u.role === 'admin') { %><span class="pill ok"><%= L({ tr: 'Yönetici · tam yetki', en: 'Administrator · full access' }) %></span><% } else { %><span class="pill"><%= u.plist.length %> / <%= TOTAL %> <%= L({ tr: 'yetki', en: 'permissions' }) %></span><div class="muted" style="margin-top:4px;max-width:380px"><%= u.plist.length ? u.plist.slice(0, 4).map(k => LBL[k]).join(', ') + (u.plist.length > 4 ? ' +' + (u.plist.length - 4) : '') : L({ tr: 'Hiçbir bölüm seçili değil', en: 'No areas selected' }) %></div><% } %></td>
+    <td><span class="pill <%= u.active ? 'ok' : 'draft' %>"><%= u.active ? t('active') : '—' %></span></td>
+    <td class="muted"><%= u.last_login ? String(u.last_login).slice(0, 16) : '—' %></td>
+    <td class="acts-c"><div class="acts"><a class="b sm" href="/admin/users/<%= u.id %>"><%= t('edit') %></a><% if (u.id !== A.user.id) { %><form method="post" action="/admin/users/<%= u.id %>/delete" data-confirm="<%= t('confirm_delete') %>"><input type="hidden" name="_csrf" value="<%= A.csrf %>"><button class="b sm ic dl">✕</button></form><% } %></div></td>
+  </tr><% }) %>
+  </tbody>
+</table></div>
+<%- include('_bottom') %>

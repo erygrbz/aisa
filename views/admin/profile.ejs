@@ -1,0 +1,15 @@
+<%- include('_top', { pageTitle: A.t('profile'), crumbs: [[A.t('profile')]] }) %>
+<% const { t } = A; %>
+<div class="ph-h"><div><h1><%= t('profile') %></h1><p><%= A.user.email %></p></div></div>
+<% if (msg) { %><div class="flash ok"><%= msg %></div><% } %><% if (error) { %><div class="flash err"><%= error %></div><% } %>
+<form class="card" method="post" action="/admin/profile" style="max-width:640px">
+  <input type="hidden" name="_csrf" value="<%= A.csrf %>">
+  <div class="fm-row">
+    <div class="fl"><label for="nm"><%= t('name') %></label><input id="nm" type="text" name="name" value="<%= A.user.name %>" required></div>
+    <div class="fl"><label for="lg"><%= t('language') %></label><select id="lg" name="lang"><option value="tr" <%= A.lang === 'tr' ? 'selected' : '' %>>Türkçe</option><option value="en" <%= A.lang === 'en' ? 'selected' : '' %>>English</option></select></div>
+    <div class="fl"><label for="cp"><%= t('current_password') %></label><input id="cp" type="password" name="current_password" autocomplete="current-password"></div>
+    <div class="fl"><label for="np"><%= t('new_password') %></label><input id="np" type="password" name="new_password" minlength="8" autocomplete="new-password"><div class="help"><%= t('new_password_help') %></div></div>
+  </div>
+  <button class="b d" style="margin-top:18px"><%= t('save') %></button>
+</form>
+<%- include('_bottom') %>

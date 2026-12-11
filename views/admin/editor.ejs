@@ -1,0 +1,34 @@
+<%
+  const { t, L } = A;
+  const saveUrl = kind === 'page' ? `/admin/pages/${key}` : kind === 'setting' ? `/admin/settings/${key}` : `/admin/c/${key}/${meta.id || 'new'}`;
+  const crumbs = kind === 'page' ? [[t('pages'), '/admin/pages'], [title]] : kind === 'setting' ? [[t('settings')], [title]] : [[L(def.label), '/admin/c/' + key], [String(title).replace(/\*/g, '')]];
+  const payload = { kind, key, fields: def.tabs ? null : def.fields, tabs: def.tabs || null, data, meta, ctx, saveUrl, isAdmin: A.isAdmin, mainTitle: kind === 'item' ? L(def.label) : (kind === 'setting' ? title : t('details')) };
+  const safe = json(payload);
+%>
+<%- include('_top', { pageTitle: String(title).replace(/\*/g, ''), crumbs }) %>
+<div class="ph-h"><div><h1><%= String(title).replace(/\*/g, '') %></h1><% if ((kind === 'item' || kind === 'setting') && def.help) { %><p><%= L(def.help) %></p><% } %><% if (kind === 'page') { %><p><%= A.lang === 'tr' ? 'Bu sayfadaki tüm yazılar ve görseller. Başlıklarda *kelime* italik vurgu yapar.' : 'All texts and images of this page. In headings, *word* makes the italic accent.' %></p><% } %></div>
+  <div class="acts"><% if (backUrl) { %><a class="b" href="<%= backUrl %>">← <%= t('back') %></a><% } %></div></div>
+<div class="ed">
+  <div id="editor"></div>
+  <aside class="ed-side">
+    <div class="card savecard"><button type="button" class="b d" data-save><%= t('save') %></button><p class="meta" style="margin-top:10px;text-align:center">Ctrl / ⌘ + S</p></div>
+    <% if (kind === 'item' && (def.statusable || def.slugFrom)) { %>
+    <div class="card">
+      <% if (def.statusable) { %><div class="fl" style="margin-bottom:12px"><label for="metaStatus"><%= t('status') %></label><select id="metaStatus"><option value="published" <%= meta.status !== 'draft' ? 'selected' : '' %>><%= t('published') %></option><option value="draft" <%= meta.status === 'draft' ? 'selected' : '' %>><%= t('draft') %></option></select></div><% } %>
+      <% if (def.slugFrom) { %><div class="fl"><label for="metaSlug"><%= t('slug') %></label><input id="metaSlug" type="text" value="<%= meta.slug || '' %>" placeholder="<%= t('slug_help') %>"><div class="help"><%= t('slug_help') %></div></div><% } %>
+    </div>
+    <% } %>
+    <% if (previewUrl) { %><div class="card"><a class="b" id="previewLink" href="<%= previewUrl %>" target="_blank"><%= t('preview') %> ↗</a></div><% } %>
+    <% if (kind === 'setting' && key === 'email') { %><div class="card"><button type="button" class="b" data-test-mail><%= t('test_email') %></button><p class="meta" style="margin-top:8px"><%= A.user.email %></p></div><% } %>
+    <% if (kind === 'item' && meta.id && !def.fixed) { %>
+    <div class="card"><h4><%= t('actions') %></h4>
+      <form method="post" action="<%= saveUrl %>/duplicate" data-leave style="margin-bottom:8px"><input type="hidden" name="_csrf" value="<%= A.csrf %>"><button class="b"><%= t('duplicate') %></button></form>
+      <form method="post" action="<%= saveUrl %>/delete" data-confirm="<%= t('confirm_delete') %>" data-leave><input type="hidden" name="_csrf" value="<%= A.csrf %>"><button class="b dl"><%= t('delete') %></button></form>
+    </div>
+    <% } %>
+    <% if (kind === 'item' && data._updated) { %><p class="meta" style="padding:0 6px"><%= t('last_update') %>: <%= String(data._updated).slice(0, 16) %></p><% } %>
+  </aside>
+</div>
+<div class="savebar"><% if (backUrl) { %><a class="b" href="<%= backUrl %>">←</a><% } %><% if (previewUrl) { %><a class="b" href="<%= previewUrl %>" target="_blank">↗</a><% } %><button type="button" class="b d" data-save><%= t('save') %></button></div>
+<script>window.EDITOR = <%- safe %>;</script>
+<%- include('_bottom', { scripts: ['editor'] }) %>

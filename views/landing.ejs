@@ -1,0 +1,193 @@
+<%
+  /* Ad landing page — light design: hero + ticket form (visit / fee info), what you will find, why us, parent videos, FAQ, Open Day.
+     Standalone: no site header, menu or AI widget, not linked from the site, not indexed. */
+  const t = k => (L[k] == null ? '' : String(L[k]));
+  const cyr = ['ru', 'uk', 'bg', 'sr', 'kk'].includes(L.lang);
+  const rtl = ['ar', 'fa', 'he'].includes(L.lang);
+  const kvkk = esc(t('kvkk_text')).replace(/\[([^\]]+)\]/, kvkkUrl ? `<a href="${esc(kvkkUrl)}" target="_blank" rel="noopener">$1</a>` : '$1');
+  const fillT = (s, v) => String(s || '').replace(/\{(\w+)\}/g, (m, k) => (k in v ? v[k] : ''));
+  const chips = (L.chips || []).filter(c => c && c.text);
+  const finds = (L.find_items || []).filter(x => x && (x.title || x.text)).slice(0, 5);
+  const FK = ['en', 'us', 'wd', 'cl', 'pt'];
+  const tags = s => String(s || '').split(',').map(x => x.trim()).filter(Boolean);
+  const reasons = (L.reasons || []).filter(s => s && (s.title || s.text)).slice(0, 4);
+  const RC = ['#53B8EA', '#FDC821', '#8A1531', '#40A54A'];
+  const price = !!t('tab_price');
+  const qv = vids.find((v, i) => i === 1 && v.q) || vids.find(v => v.q);
+  const poster = v => v.img ? `<img src="${esc(v.img)}" alt="" loading="lazy">` : v.yt ? `<img src="https://i.ytimg.com/vi/${esc(v.yt)}/sddefault.jpg" alt="" loading="lazy" onerror="this.onerror=null;this.src='https://i.ytimg.com/vi/${esc(v.yt)}/hqdefault.jpg'">` : '';
+  const PLAY = '<span class="pp"><span><svg viewBox="0 0 24 24" fill="currentColor" aria-hidden="true"><path d="M8 5v14l11-7z"/></svg></span></span>';
+  const WAI = '<svg viewBox="0 0 24 24" fill="currentColor" aria-hidden="true"><path d="M12 2a10 10 0 00-8.6 15.1L2 22l5-1.3A10 10 0 1012 2zm0 18.2a8.2 8.2 0 01-4.2-1.2l-.3-.2-3 .8.8-2.9-.2-.3A8.2 8.2 0 1112 20.2zm4.5-6.1c-.2-.1-1.5-.7-1.7-.8s-.4-.1-.6.1-.7.8-.8 1-.3.2-.5.1a6.7 6.7 0 01-3.3-2.9c-.2-.4.2-.4.7-1.3.1-.2 0-.3 0-.4l-.8-1.8c-.2-.5-.4-.4-.6-.4h-.5a1 1 0 00-.7.3 3 3 0 00-.9 2.2 5.2 5.2 0 001.1 2.8 11.9 11.9 0 004.6 4c1.7.7 2.3.8 3.2.7a2.7 2.7 0 001.8-1.3 2.2 2.2 0 00.2-1.3c-.1-.1-.3-.2-.5-.3z"/></svg>';
+  const waHref = wa ? `https://wa.me/${wa}?text=${encodeURIComponent(t('wa_message'))}` : '';
+  const odv = od ? { day: od.day, time: od.time, date: od.date } : {};
+  const SH = '<i class="s1"></i><i class="s2"></i><i class="s3"></i><i class="s4"></i>';
+  const cfg = { slug, lang: L.lang || 'tr', days: Math.min(10, Math.max(3, +L.days || 5)), slots: (L.slots || []).filter(s => s && s.label), wa, unit: t('age_unit'), multi: t('age_multi'),
+    t: { err_name: t('err_name'), err_phone: t('err_phone'), err_age: t('err_age'), err_send: t('err_send'), done_title: t('done_title'), done_text: t('done_text'), done_contact_wa: t('done_contact_wa'), done_contact_call: t('done_contact_call'), done_wa_btn: t('done_wa_btn'), done_wa_message: t('done_wa_message'), wa_message: t('wa_message'), price_done_title: t('price_done_title'), price_done_text: t('price_done_text'), price_done_btn: t('price_done_btn') },
+    vids: vids.map(v => ({ n: v.n, r: v.r, yt: v.yt, short: v.short, video: v.video })), hero: heroVideo,
+    track: { pixel: pixel, gtag: gtagId, conv: gadsConv }, preview: !!preview };
+%><!doctype html>
+<html lang="<%= L.lang || 'tr' %>"<%- rtl ? ' dir="rtl"' : '' %>>
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width,initial-scale=1,viewport-fit=cover">
+<title><%= t('seo_title') || plain(t('title')) %></title>
+<meta name="description" content="<%= t('seo_description') %>">
+<meta name="robots" content="noindex,nofollow">
+<meta property="og:title" content="<%= t('seo_title') || plain(t('title')) %>">
+<meta property="og:description" content="<%= t('seo_description') %>">
+<% if (L.og_image) { %><meta property="og:image" content="<%= absUrl(L.og_image) %>"><% } %>
+<meta name="theme-color" content="#FBF7F0">
+<link rel="icon" href="/img/mark.png">
+<link rel="preconnect" href="https://fonts.googleapis.com"><link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+<link href="https://fonts.googleapis.com/css2?family=Jost:wght@400;500;600;700&family=Cormorant+Garamond:ital,wght@0,300;0,400;0,500;1,300;1,400&display=swap" rel="stylesheet">
+<link rel="stylesheet" href="/css/fonts.css">
+<link rel="stylesheet" href="/css/landing.css?v=<%= assetV %>">
+<%- mkHead({ lang: L.lang || 'en', pixel: pixel, gtag: gtagId, conv: gadsConv, lp: slug, policy: kvkkUrl || '' }) %>
+</head>
+<body class="lp<%= cyr ? ' cyr' : '' %>">
+<%- mkBody() %>
+<% if (preview) { %><div class="lp-prev">Önizleme: bu sayfa <%= status === 'published' ? 'yayında' : 'taslak — ziyaretçiler göremez' %> · /<%= slug %></div><% } %>
+
+<section class="hero">
+  <div class="deco" aria-hidden="true"><svg class="globe" viewBox="0 0 400 400" fill="none" stroke="currentColor" stroke-width="1"><circle cx="200" cy="200" r="190"/><ellipse cx="200" cy="200" rx="95" ry="190"/><ellipse cx="200" cy="200" rx="150" ry="190"/><line x1="200" y1="10" x2="200" y2="390"/><ellipse cx="200" cy="200" rx="190" ry="60"/><ellipse cx="200" cy="200" rx="190" ry="125"/><line x1="10" y1="200" x2="390" y2="200"/><path d="M60 120 Q200 -10 330 140" stroke-dasharray="4 6" stroke-width="1.6"/></svg><%- SH %></div>
+  <div class="wrap">
+    <header class="top"><img class="logo" src="/img/logo.png" alt="AISA — American International School of Alanya" width="170" height="34"><% if (phone) { %><a class="tel" href="tel:<%= phone.replace(/[^\d+]/g, '') %>">☎ <%= phone %></a><% } %></header>
+    <div class="hg">
+      <div class="info">
+        <% if (t('stamp')) { %><span class="stamp"><%= t('stamp') %></span><% } %>
+        <h1><%- em(t('title')) %></h1>
+        <% if (t('lead')) { %><p class="lead"><%= t('lead') %></p><% } %>
+        <% if (heroImg) { %><button type="button" class="hv"<%- heroVideo ? ' data-hero' : ' tabindex="-1"' %>><img src="<%= heroImg %>" alt="" fetchpriority="high"><% if (heroVideo && t('hero_video_label')) { %><span class="hvp"><i>▶</i><%= t('hero_video_label') %></span><% } %></button><% } %>
+        <% if (chips.length) { %><ul class="mini"><% chips.forEach(c => { %><li><%= c.text %></li><% }) %></ul><% } %>
+        <% if (vids.length && t('proof_title')) { %><a class="proof" href="#vids"><span class="av"><% vids.slice(0, 3).forEach(v => { %><i class="<%= v.tone %>"><%- poster(v) %></i><% }) %></span><span><b><%= fillT(t('proof_title'), { n: vids.length }) %></b><%= t('proof_text') %> ▶</span></a><% } %>
+      </div>
+      <div class="fw" id="form">
+        <% if (t('float_chip')) { %><span class="fchip"><%= t('float_chip') %></span><% } %>
+        <div class="fcard" id="card">
+          <div class="tk"><span><%= t('ticket_label') %> <b><%= t('ticket_no') %></b></span><% if (t('ticket_free')) { %><span class="fr"><%= t('ticket_free') %></span><% } %></div>
+          <% if (price) { %><div class="seg" role="tablist"><button type="button" class="on" data-mode="v" role="tab"><%= t('tab_visit') %></button><button type="button" data-mode="p" role="tab"><%= t('tab_price') %></button></div><% } %>
+          <div class="pane" data-pane="v">
+            <h2><%= t('rsvp_title') %></h2><% if (t('form_sub')) { %><p class="sub"><%= t('form_sub') %></p><% } %>
+            <div class="prog" aria-hidden="true"><i class="on"></i><i></i></div>
+            <div class="stp on" data-s="1">
+              <div class="lbl" id="dayL"><%= t('day_label') %></div>
+              <div class="opts days" id="days" role="group" aria-labelledby="dayL"></div>
+              <% if (cfg.slots.length) { %><div class="lbl" id="todL"><%= t('time_label') %></div>
+              <div class="opts tod" id="tod" role="group" aria-labelledby="todL" style="--n:<%= Math.min(3, cfg.slots.length) %>"><% cfg.slots.forEach((s, i) => { %><button type="button" class="opt" data-v="<%= i %>"><%= s.label %><% if (s.hours) { %><small><%= s.hours %></small><% } %></button><% }) %></div><% } %>
+              <div class="fld"><label for="age"><%= t('age_label') %></label><select id="age" data-age><option value=""><%= t('age_select') %></option></select><span class="em"><%= t('err_age') %></span></div>
+              <button class="btn y full" id="next" type="button"><%= t('next_btn') %></button>
+            </div>
+            <form class="stp" data-s="2" id="f" novalidate>
+              <div class="sum"><span id="sum"></span><button type="button" id="edit"><%= t('change') %></button></div>
+              <div class="fld"><label for="nm"><%= t('name_label') %></label><input id="nm" name="name" autocomplete="name" maxlength="120"><span class="em"><%= t('err_name') %></span></div>
+              <div class="fld"><label for="tel"><%= t('phone_label') %></label><input id="tel" name="phone" type="tel" inputmode="tel" autocomplete="tel" maxlength="24" placeholder="<%= t('phone_placeholder') %>"><span class="em"><%= t('err_phone') %></span></div>
+              <% if (t('email_label')) { %><div class="fld"><label for="em"><%= t('email_label') %></label><input id="em" name="email" type="email" inputmode="email" autocomplete="email" maxlength="160" placeholder="<%= t('email_placeholder') %>"><span class="em"><%= t('err_email') %></span></div><% } %>
+              <% if (wa) { %><label class="chk"><input type="checkbox" name="whatsapp" checked> <span><%= t('wa_opt') %></span></label><% } %>
+              <label class="chk kv"><input type="checkbox" name="kvkk"> <span><%- kvkk %></span></label>
+              <input type="text" name="website" class="hp" tabindex="-1" autocomplete="off" aria-hidden="true">
+              <p class="ferr" role="alert" hidden></p>
+              <button class="btn y full" id="send"><%= t('submit_btn') %></button>
+            </form>
+            <div class="stp" data-s="3"><div class="done" id="done" tabindex="-1"></div></div>
+          </div>
+          <% if (price) { %>
+          <div class="pane" data-pane="p" hidden>
+            <h2><%= t('price_title') %></h2><% if (t('price_text')) { %><p class="sub"><%= t('price_text') %></p><% } %>
+            <form id="pf" novalidate>
+              <div class="fld"><label for="page"><%= t('age_label') %></label><select id="page" data-age><option value=""><%= t('age_select') %></option></select><span class="em"><%= t('err_age') %></span></div>
+              <div class="fld"><label for="pnm"><%= t('name_label') %></label><input id="pnm" name="name" autocomplete="name" maxlength="120"><span class="em"><%= t('err_name') %></span></div>
+              <div class="fld"><label for="ptel"><%= t('phone_label') %></label><input id="ptel" name="phone" type="tel" inputmode="tel" autocomplete="tel" maxlength="24" placeholder="<%= t('phone_placeholder') %>"><span class="em"><%= t('err_phone') %></span></div>
+              <% if (t('email_label')) { %><div class="fld"><label for="pem"><%= t('email_label') %></label><input id="pem" name="email" type="email" inputmode="email" autocomplete="email" maxlength="160" placeholder="<%= t('email_placeholder') %>"><span class="em"><%= t('err_email') %></span></div><% } %>
+              <label class="chk kv"><input type="checkbox" name="kvkk"> <span><%- kvkk %></span></label>
+              <input type="text" name="website" class="hp" tabindex="-1" autocomplete="off" aria-hidden="true">
+              <p class="ferr" role="alert" hidden></p>
+              <button class="btn y full" id="psend"><%= t('price_btn') %></button>
+              <% if (t('price_hint')) { %><p class="hint"><%= t('price_hint') %></p><% } %>
+            </form>
+            <div class="done" id="pdone" tabindex="-1" hidden></div>
+          </div>
+          <% } %>
+        </div>
+        <% if (od) { %><a class="odb" href="<%= od.url %>"><span class="dt"><b><%= od.dd %></b><%= od.mon %></span><span><b><%= t('od_title') %></b><%= fillT(t('od_text'), odv) %></span><em>→</em></a><% } %>
+      </div>
+    </div>
+  </div>
+</section>
+
+<% if (finds.length) { %>
+<section class="sec find">
+  <div class="wrap">
+    <% if (t('find_eyebrow')) { %><p class="ey"><%= t('find_eyebrow') %></p><% } %>
+    <h2 class="h2"><%- em(t('find_title')) %></h2>
+    <div class="bento n<%= finds.length %>">
+      <% finds.forEach((x, i) => { const k = FK[i]; const tg = tags(x.tags); %>
+      <% if (k === 'pt') { %>
+        <div class="t pt"><% if (x.big) { %><span class="cap"><%= x.big %></span><% } %><div><b><%= x.title %></b><% if (x.text) { %><p><%= x.text %></p><% } %></div><% if (tg[0]) { %><a href="#form" class="lnk" data-top><%= tg[0] %></a><% } %></div>
+      <% } else { %>
+        <div class="t <%= k %>"><% if (x.big) { %><span class="big<%= /[A-Za-z]/.test(x.big) ? '' : ' em' %>"><%= x.big %></span><% } %><b><%= x.title %></b><% if (x.text) { %><p><%= x.text %></p><% } %>
+          <% if (tg.length) { %><ul class="<%= k === 'en' ? 'day' : 'tags' %>"><% tg.forEach(g => { const m = k === 'en' && g.match(/^(\d{1,2}[:.]\d{2})\s+(.+)$/); %><li><% if (m) { %><s><%= m[1] %></s><%= m[2] %><% } else { %><%= g %><% } %></li><% }) %></ul><% } %>
+        </div>
+      <% } %>
+      <% }) %>
+    </div>
+  </div>
+</section>
+<% } %>
+
+<% if (reasons.length) { %>
+<section class="sec why">
+  <div class="wrap wg">
+    <div class="wl">
+      <% if (t('why_eyebrow')) { %><p class="ey"><%= t('why_eyebrow') %></p><% } %>
+      <h2 class="h2"><%- em(t('why_title')) %></h2>
+      <% if (qv) { %><button type="button" class="qt" data-vid="<%= vids.indexOf(qv) %>"><span class="vp <%= qv.tone %>"><%- poster(qv) %><%- PLAY %></span><span><q><%= qv.q %></q><small><%= [qv.n, qv.r].filter(Boolean).join(' · ') %></small></span></button><% } %>
+    </div>
+    <ol class="wr"><% reasons.forEach((r, i) => { %><li style="--c:<%= RC[i % 4] %>"><span class="n">0<%= i + 1 %></span><div><b><%= r.title %></b><% if (r.text) { %><p><%= r.text %></p><% } %></div></li><% }) %></ol>
+  </div>
+</section>
+<% } %>
+
+<% if (vids.length) { %>
+<section class="sec vs" id="vids">
+  <div class="wrap">
+    <div class="sh">
+      <% if (t('videos_eyebrow')) { %><p class="ey"><%= t('videos_eyebrow') %></p><% } %>
+      <h2 class="h2"><%- em(t('videos_title')) %></h2>
+      <% if (t('videos_sub')) { %><p class="stars"><span>★★★★★</span> <%= t('videos_sub') %></p><% } %>
+    </div>
+    <div class="vids n<%= Math.min(vids.length, 3) %>">
+      <% vids.forEach((v, i) => { %><button type="button" class="vp <%= v.tone %>" data-vid="<%= i %>"><%- poster(v) %><% if (v.len) { %><span class="len"><%= v.len %></span><% } %><%- PLAY %><span class="cap"><% if (v.q) { %><q><%= v.q %></q><% } %><b><%= v.n %></b><small><%= v.r %></small></span></button><% }) %>
+    </div>
+  </div>
+</section>
+<% } %>
+
+<% if (faq.length) { %>
+<section class="sec faq">
+  <div class="wrap fqw">
+    <div>
+      <% if (t('faq_eyebrow')) { %><p class="ey"><%= t('faq_eyebrow') %></p><% } %>
+      <h2 class="h2"><%- em(t('faq_title')) %></h2>
+      <% if (t('faq_lead')) { %><p class="lead"><%= t('faq_lead') %><% if (wa && t('faq_wa')) { %> <a class="wa-l" href="<%= waHref %>" target="_blank" rel="noopener" data-wa><%= t('faq_wa') %></a><% } %></p><% } %>
+    </div>
+    <div class="qa"><% faq.forEach((x, i) => { %><details<%= i === 0 ? ' open' : '' %>><summary><%= x.q %></summary><p><%= x.a %></p></details><% }) %></div>
+  </div>
+</section>
+<% } %>
+
+<section class="sec endc">
+  <div class="wrap"><div class="ecard"><div class="deco" aria-hidden="true"><%- SH %></div>
+    <% if (t('end_eyebrow')) { %><p class="ey"><%= t('end_eyebrow') %></p><% } %>
+    <h2 class="h2"><%- em(t('end_title')) %></h2>
+    <div class="ebtn"><a class="btn y" href="#form" data-top><%= t('end_btn') %> →</a><% if (wa && t('end_wa')) { %><a class="btn w" href="<%= waHref %>" target="_blank" rel="noopener" data-wa><%- WAI %> <%= t('end_wa') %></a><% } %></div>
+    <% if (od && t('od_link')) { %><a class="odl" href="<%= od.url %>">🎈 <%= fillT(t('od_link'), odv) %> →</a><% } %>
+  </div></div>
+</section>
+
+<footer class="foot"><div class="wrap"><span><%= t('footer') %></span><% if (kvkkUrl && t('privacy_label')) { %><a href="<%= kvkkUrl %>" target="_blank" rel="noopener"><%= t('privacy_label') %></a><% } %><a class="foot-by" href="https://crevia.com.tr" target="_blank" rel="noopener" aria-label="Crevia"><img src="/img/crevia.png" alt="Crevia" width="60" height="22" loading="lazy"></a></div></footer>
+<nav class="fbar" id="fbar" aria-label="<%= t('end_btn') %>"><a class="btn y" href="#form" data-top><%= t('end_btn') %></a><% if (wa) { %><a class="btn w" href="<%= waHref %>" target="_blank" rel="noopener" aria-label="WhatsApp" data-wa><%- WAI %></a><% } %></nav>
+<div class="md" id="md" hidden><div class="mbox" id="mbox"></div><button type="button" class="x" id="mx" aria-label="Close">×</button></div>
+<script id="lpCfg" type="application/json"><%- json(cfg) %></script>
+<script src="/js/landing.js?v=<%= assetV %>" defer></script>
+<script src="/js/mk.js?v=<%= assetV %>" defer></script>
+</body>
+</html>

@@ -1,0 +1,50 @@
+<%- include('../partials/top') %>
+<main class="demo on" id="d2">
+<%
+  const H = P.hero || {}, J = P.journey || {}, PR = P.promise || {};
+  const lvl = k => LV.find(x => x.key === k);
+  const kc = k => { const l = lvl(k); return l ? l.color : 'var(--taupe)'; };
+  const kd = k => { const l = lvl(k); return l ? (l.light_bg ? (l.color_dark || l.color) : l.color) : 'var(--taupe-d)'; };
+  const TN = ['t3', 't4', 't2', 't4'];
+  const paras = t => String(t || '').trim().split(/\r?\n\s*\r?\n/).map(x => x.trim()).filter(Boolean);
+  const V = video(H.video);
+  const btnCls = ['w', 'o'];
+%>
+  <section class="j-hero"><div class="ph t3"><% if (V && V.kind === 'file') { %><video class="fill" src="<%= V.src %>" <% if (H.image) { %>poster="<%= url(H.image) %>"<% } %> autoplay muted loop playsinline></video><% } else { %><%- img(H.image, plain(H.title)) %><% } %></div><div class="wrap">
+    <nav class="bc"><a href="/">Home</a><i>/</i><span><%= plain(title) %></span></nav>
+    <% if (H.eyebrow) { %><span class="eyebrow"><%= H.eyebrow %></span><% } %>
+    <h1><%- em(String(H.title || '').trim()) %></h1>
+    <div class="row"><% if (H.lead) { %><p><%= H.lead %></p><% } %>
+      <div class="act">
+        <% if (V && V.kind !== 'file') { %><button type="button" class="vbtn" data-video="<%= H.video %>" data-vtitle="<%= plain(H.title) %>"><span class="play"><svg width="16" height="16" viewBox="0 0 14 14"><path d="M3 1.5l9 5.5-9 5.5z" fill="currentColor"/></svg></span><%= H.video_label || 'Watch the film' %></button><% } %>
+        <% ['btn1', 'btn2'].forEach((k, i) => { const b = H[k] || {}; if (b.label) { %><a href="<%= url(b.url) %>" class="btn <%= btnCls[i] %>"><%= b.label %></a><% } }) %>
+      </div></div>
+  </div></section>
+  <div class="strip4"><% LV.forEach(l => { %><i style="background:<%= l.color %>"></i><% }) %></div>
+
+  <% if ((J.stages || []).length) { %>
+  <section class="j-path" id="journey"><div class="wrap">
+    <% if (J.eyebrow || J.title) { %><div class="j-hd rv"><% if (J.eyebrow) { %><span class="eyebrow"><%= J.eyebrow %></span><% } %><% if (J.title) { %><h2 class="h2"><%- em(J.title) %></h2><% } %></div><% } %>
+    <div class="j-line" id="jLine"><div class="fill" id="jFill" style="background:linear-gradient(180deg,<%= J.stages.map(st => kc(st.level)).join(',') %>)"></div>
+      <% J.stages.forEach((st, i) => { const l = lvl(st.level); %>
+      <article class="j-st rv<%= i % 2 ? ' rev' : '' %><%= l && l.light_bg ? ' y' : '' %>" style="--k:<%= kc(st.level) %>;--k2:<%= kd(st.level) %>">
+        <div class="dot"><%= String(i + 1).padStart(2, '0') %></div>
+        <div class="ph <%= TN[i % 4] %>"><%- img(st.image, plain(st.title)) %></div>
+        <div><% if (st.kicker) { %><small><%= st.kicker %></small><% } %><h3><%- em(st.title) %></h3>
+          <% paras(st.text).forEach(t => { %><p><%= t %></p><% }) %>
+          <% const ch = (st.chips || []).filter(c => String(c || '').trim()); if (ch.length) { %><div class="chips"><% ch.forEach(c => { %><span><%= c %></span><% }) %></div><% } %></div>
+      </article>
+      <% }) %>
+    </div>
+  </div></section>
+  <% } %>
+
+  <% const pil = (PR.pillars || []).filter(x => x.word); if (PR.text || pil.length) { %>
+  <section class="j-pil"><div class="wrap">
+    <div class="top rv"><% if (PR.eyebrow) { %><span class="eyebrow"><%= PR.eyebrow %></span><% } %><% if (PR.text) { %><p><%- em(PR.text) %></p><% } %></div>
+    <% if (pil.length) { %><div class="g rv" style="--n:<%= Math.min(pil.length, 4) %>"><% pil.forEach((x, i) => { const l = lvl(x.level); %><div style="--k:<%= l ? (l.key === 'lise' ? '#5BC266' : l.color) : 'var(--taupe-l)' %>"><span><%= String(i + 1).padStart(2, '0') %></span><b><%= x.word %></b><% if (x.text) { %><p><%= x.text %></p><% } %></div><% }) %></div><% } %>
+  </div></section>
+  <% } %>
+
+</main>
+<%- include('../partials/bottom') %>

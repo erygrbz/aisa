@@ -1,0 +1,34 @@
+<%- include('../partials/top') %>
+<%
+  const C = S.contact || {}; const FM = P.form || {};
+  const tg = telegramLink((S.social || {}).telegram || C.telegram);
+  const ICON = {
+    phone: '<svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.6"><path d="M22 16.9v3a2 2 0 01-2.2 2 19.8 19.8 0 01-8.6-3.1 19.5 19.5 0 01-6-6A19.8 19.8 0 012.1 4.2 2 2 0 014.1 2h3a2 2 0 012 1.7c.1.9.4 1.8.7 2.7a2 2 0 01-.5 2.1L8 9.8a16 16 0 006 6l1.3-1.3a2 2 0 012.1-.4c.9.3 1.8.6 2.7.7a2 2 0 011.7 2z"/></svg>',
+    mail: '<svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.6"><rect x="3" y="5" width="18" height="14" rx="2"/><path d="M3 7l9 6 9-6"/></svg>',
+    tg: '<svg viewBox="0 0 24 24" fill="currentColor"><path d="M21.4 4.2L2.9 11.3c-1.3.5-1.2 1.2-.2 1.5l4.7 1.5 1.8 5.6c.2.6.4.8.8.8s.6-.2.9-.5l2.3-2.2 4.8 3.5c.9.5 1.5.2 1.7-.8l3.1-14.6c.3-1.3-.5-1.9-1.4-1.5zM8.6 13.9l9.1-5.8c.4-.3.8-.1.5.2l-7.6 6.9-.3 3.3z"/></svg>',
+    pin: '<svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.6"><path d="M12 21s-7-6.2-7-11a7 7 0 0114 0c0 4.8-7 11-7 11z"/><circle cx="12" cy="10" r="2.5"/></svg>',
+  };
+%>
+<main class="demo on" id="d2">
+  <section class="p-hero"><div class="map" data-map><% if (mapSrc) { %><iframe src="<%= mapSrc %>" title="Map" loading="lazy" referrerpolicy="no-referrer-when-downgrade" allowfullscreen style="position:absolute;inset:0;width:100%;height:100%;border:0"></iframe><% } %></div><div class="wrap">
+    <div class="p-card"><nav class="bc"><a href="/">Home</a><i>/</i><span><%= plain(title) %></span></nav><h1><%- em(P.hero.title) %></h1>
+      <dl><div><dt>Address</dt><dd><%- br(C.address) %></dd></div><% if (C.phone) { %><div><dt>Phone</dt><dd><a href="<%= telHref(C.phone) %>"><%= C.phone %></a></dd></div><% } %><% if (C.email) { %><div><dt>Email</dt><dd><a href="mailto:<%= C.email %>"><%= C.email %></a></dd></div><% } %><% if (tg) { %><div><dt>Telegram</dt><dd><a href="<%= tg.url %>" target="_blank" rel="noopener"><%= tg.label %></a></dd></div><% } %><div><dt>Office</dt><dd><span class="open-now" data-open></span></dd></div></dl>
+      <div class="act"><% if (C.directions_url) { %><a href="<%= url(C.directions_url) %>" target="_blank" rel="noopener" class="btn d">Get directions ↗</a><% } %><% if (C.phone) { %><a href="<%= telHref(C.phone) %>" class="btn o">Call us</a><% } %></div></div>
+  </div></section>
+
+  <section class="p-one" id="form"><div class="wrap g">
+    <div class="side rv">
+      <span class="eyebrow"><%= FM.eyebrow %></span>
+      <h2 class="h2" style="margin-top:12px"><%- em(FM.title) %></h2>
+      <% if (FM.text) { %><p class="lead"><%= FM.text %></p><% } %>
+      <ul class="ways">
+        <% if (FM.show_phone !== false && C.phone) { %><li><a href="<%= telHref(C.phone) %>"><i><%- ICON.phone %></i><span><small>Phone</small><%= C.phone %></span><em>↗</em></a></li><% } %>
+        <% if (FM.show_email !== false && C.email) { %><li><a href="mailto:<%= C.email %>"><i><%- ICON.mail %></i><span><small>Email</small><%= C.email %></span><em>↗</em></a></li><% } %>
+        <% if (FM.show_telegram !== false && tg) { %><li><a href="<%= tg.url %>" target="_blank" rel="noopener" class="tg"><i><%- ICON.tg %></i><span><small>Telegram</small><%= tg.label %></span><em>↗</em></a></li><% } %>
+        <% if (FM.show_address !== false && C.address) { %><li><a href="<%= url(C.directions_url) %>" <%- C.directions_url ? 'target="_blank" rel="noopener"' : '' %>><i><%- ICON.pin %></i><span><small>Address</small><%- br(C.address) %></span><em>↗</em></a></li><% } %>
+      </ul>
+    </div>
+    <div class="box rv"><form class="fm" data-form="2" novalidate></form></div>
+  </div></section>
+</main>
+<%- include('../partials/bottom', { pd: Object.assign({}, pd, { privacyUrl: legalUrl, mapEmbed: !!mapSrc }) }) %>

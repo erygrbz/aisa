@@ -1,0 +1,11 @@
+<%- include('_top', { pageTitle: A.t('pages'), crumbs: [[A.t('pages')]] }) %>
+<div class="ph-h"><div><h1><%= A.t('pages') %></h1><p><%= A.t('page_list_help') %></p></div></div>
+<div class="tiles">
+  <% Object.entries(A.schema.pages).filter(([k]) => A.can('page:' + k)).forEach(([k, d]) => { %><a class="tile" href="/admin/pages/<%= k %>"><b><%= A.L(d.label) %></b><small><%= d.url %></small></a><% }) %>
+</div>
+<h2 style="font-family:var(--serif);font-weight:300;font-size:28px;margin:34px 0 14px"><%= A.t('content') %></h2>
+<p style="color:var(--taupe-d);margin:-6px 0 16px"><%= A.t('collections_help') %></p>
+<div class="tiles">
+  <% Object.entries(A.schema.collections).filter(([k, d]) => !d.hidden && A.can('c:' + k)).forEach(([k, d]) => { %><a class="tile" href="/admin/c/<%= k %>"><b><%= A.L(d.label) %></b><small>/admin/c/<%= k %></small></a><% }) %>
+</div>
+<%- include('_bottom') %>

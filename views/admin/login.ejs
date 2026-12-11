@@ -1,0 +1,13 @@
+<%- include('_auth') %>
+<img src="/img/logo.png" alt="AISA">
+<h1><%= A.t('login_title') %></h1>
+<p>American International School of Alanya</p>
+<% if (created) { %><div class="flash ok"><%= A.lang === 'tr' ? 'Hesabınız oluşturuldu. Şimdi giriş yapabilirsiniz.' : 'Your account was created. You can sign in now.' %></div><% } %>
+<% if (error) { %><div class="flash err"><%= error %></div><% } %>
+<form method="post" action="/admin/login">
+  <input type="hidden" name="_csrf" value="<%= A.csrf %>">
+  <div class="fl"><label for="em"><%= A.t('email') %></label><input id="em" type="email" name="email" value="<%= email %>" required autocomplete="username" autofocus></div>
+  <div class="fl"><label for="pw"><%= A.t('password') %></label><input id="pw" type="password" name="password" required autocomplete="current-password"></div>
+  <button class="b d"><%= A.t('login') %> →</button>
+</form>
+<%- include('_auth_end') %>

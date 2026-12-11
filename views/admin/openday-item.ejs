@@ -1,0 +1,32 @@
+<%- include('_top', { pageTitle: r.ref, crumbs: [[A.t('inbox'), '/admin/inbox?type=openday'], [r.ref]] }) %>
+<% const { t, L } = A; const T = (tr, en) => L({ tr, en });
+   const tel = p => String(p || '').replace(/[^\d+]/g, '').replace(/^0(?=5)/, '+90');
+   const wa = String(r.whatsapp || r.phone || '').replace(/\D/g, '').replace(/^0(?=5)/, '90');
+   const SL = Object.fromEntries(STATUS.map(s => [s.k, s[A.lang] || s.en]));
+   const rows = [[T('Kayıt no', 'Reference'), r.ref], [T('Kayıt zamanı', 'Registered'), String(r.created_at).slice(0, 16)], [T('Open Day tarihi', 'Open Day date'), String(r.event_date || '').split('-').reverse().join('.')],
+     [T('Veli', 'Parent'), r.parent_name], [T('Telefon', 'Phone'), r.phone], ['WhatsApp', r.whatsapp], [T('E-posta', 'E-mail'), r.email],
+     [T('Çocuk', 'Child'), r.child_name], [T('Yaş', 'Age'), r.child_age == null ? '' : r.child_age], [T('Sınıf', 'Grade'), r.grade], [T('Kademe', 'Level'), r.level],
+     [T('Kaynak', 'Source'), [m.utm_source, m.utm_medium, m.utm_campaign].filter(Boolean).join(' / ') || (m.referrer || '').replace(/^https?:\/\//, '').split('/')[0]]].filter(x => x[1] !== '' && x[1] != null); %>
+<div class="ph-h"><div><span class="pill" style="margin-bottom:10px">Open Day</span><h1><%= r.parent_name %></h1><p><%= r.child_name %><%= r.grade ? ' · ' + r.grade : '' %> · <%= SL[r.status] || r.status %></p></div>
+  <div class="acts"><a class="b" href="/admin/inbox?type=openday">← <%= t('back') %></a><a class="b" href="/admin/openday"><%= T('Open Day sayfası', 'Open Day list') %></a></div></div>
+<% if (A.query.saved) { %><div class="flash ok"><%= t('saved') %></div><% } %>
+<div class="sub-g">
+  <div class="card"><h3><%= t('details') %></h3>
+    <dl class="kv"><% rows.forEach(([k, v]) => { %><dt><%= k %></dt><dd><%= v %></dd><% }) %></dl>
+  </div>
+  <div style="display:grid;gap:16px">
+    <div class="card">
+      <% if (r.phone) { %><a class="b d" style="width:100%;margin-bottom:8px" href="tel:<%= tel(r.phone) %>">☎ <%= t('call') %> · <%= r.phone %></a><% } %>
+      <% if (wa) { %><a class="b" style="width:100%;margin-bottom:8px" href="https://wa.me/<%= wa %>" target="_blank" rel="noopener">WhatsApp</a><% } %>
+      <% if (r.email) { %><a class="b" style="width:100%" href="mailto:<%= r.email %>?subject=<%= encodeURIComponent('AISA Open Day · ' + r.ref) %>">✉ <%= t('reply_mail') %></a><% } %>
+    </div>
+    <form class="card" method="post" action="/admin/openday/<%= r.id %>/save">
+      <input type="hidden" name="_csrf" value="<%= A.csrf %>">
+      <div class="fl" style="margin-bottom:12px"><label for="st"><%= t('status') %></label><select id="st" name="status"><% STATUS.forEach(s => { %><option value="<%= s.k %>" <%= r.status === s.k ? 'selected' : '' %>><%= s[A.lang] || s.en %></option><% }) %></select></div>
+      <div class="fl" style="margin-bottom:12px"><label for="nt"><%= t('internal_note') %></label><textarea id="nt" name="note" rows="5"><%= r.note || '' %></textarea></div>
+      <button class="b d" style="width:100%"><%= t('save') %></button>
+    </form>
+    <% if (A.isAdmin) { %><form method="post" action="/admin/openday/<%= r.id %>/remove" data-confirm="<%= t('confirm_delete') %>"><input type="hidden" name="_csrf" value="<%= A.csrf %>"><button class="b dl" style="width:100%"><%= t('delete') %></button></form><% } %>
+  </div>
+</div>
+<%- include('_bottom') %>

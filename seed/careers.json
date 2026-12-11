@@ -1,0 +1,331 @@
+{
+ "jobs": [
+  {
+   "_slug": "ey-teacher",
+   "title": "Early Years Homeroom Teacher (English)",
+   "department": "Early Years",
+   "level": "oo",
+   "category": "teach",
+   "type": "Full-time",
+   "start": "August 2027",
+   "is_new": true,
+   "summary": "Lead a bilingual classroom of 3–5 year-olds alongside a Turkish-speaking co-teacher, creating a warm, play-based environment where every child feels at home.",
+   "responsibilities": [
+    "Plan and deliver play-based, inquiry-led learning in English",
+    "Observe, document and share each child's progress with families",
+    "Work closely with your Turkish co-teacher and the Early Years Coordinator",
+    "Create a rich, welcoming classroom and outdoor environment"
+   ],
+   "requirements": [
+    "Degree in Early Childhood Education or equivalent, plus teaching certification",
+    "Native or near-native English (C2)",
+    "At least 2 years' experience with 3–6 year-olds",
+    "Experience with play-based or Reggio-inspired approaches is a plus"
+   ]
+  },
+  {
+   "_slug": "pri-teacher",
+   "title": "Primary Homeroom Teacher, Grade 3",
+   "department": "Primary School",
+   "level": "ilk",
+   "category": "teach",
+   "type": "Full-time",
+   "start": "August 2027",
+   "is_new": true,
+   "summary": "Teach literacy, numeracy and inquiry projects in English to a Grade 3 class, as part of a collaborative Primary team.",
+   "responsibilities": [
+    "Teach English literacy, maths and inquiry units",
+    "Use assessment data to differentiate for every learner",
+    "Communicate regularly with parents through the parent portal and conferences",
+    "Contribute to clubs and whole-school events"
+   ],
+   "requirements": [
+    "Bachelor's degree in Education or a subject plus PGCE/teaching licence",
+    "Native or near-native English",
+    "3+ years' Primary experience, ideally in an international setting",
+    "Confident with classroom technology"
+   ]
+  },
+  {
+   "_slug": "pri-coding",
+   "title": "Coding & Robotics Teacher",
+   "department": "Primary School",
+   "level": "ilk",
+   "category": "teach",
+   "type": "Full-time",
+   "start": "August 2027",
+   "is_new": false,
+   "summary": "Build computational thinking from Grade 1 and lead our LEGO® robotics programme in Grades 3–4.",
+   "responsibilities": [
+    "Teach coding and robotics across Grades 1–4",
+    "Run the after-school robotics club and competitions",
+    "Support teachers in using technology across the curriculum"
+   ],
+   "requirements": [
+    "Degree in Computer Education, Engineering or similar",
+    "Experience teaching coding to children",
+    "Good English (B2+)"
+   ]
+  },
+  {
+   "_slug": "ms-math",
+   "title": "Mathematics Teacher · LGS",
+   "department": "Middle School",
+   "level": "orta",
+   "category": "teach",
+   "type": "Full-time",
+   "start": "August 2027",
+   "is_new": true,
+   "summary": "Teach mathematics in Grades 5–8 and help shape our personalised LGS preparation programme.",
+   "responsibilities": [
+    "Teach the national mathematics curriculum in Grades 5–8",
+    "Lead small-group LGS sessions and analyse practice-exam results",
+    "Act as a personal coach for a small group of students",
+    "Collaborate with the LGS Coordinator on planning"
+   ],
+   "requirements": [
+    "Degree in Mathematics or Mathematics Education",
+    "Turkish Ministry of Education teaching qualification",
+    "3+ years' experience with LGS preparation",
+    "Good English is an advantage"
+   ]
+  },
+  {
+   "_slug": "ms-eng",
+   "title": "English Teacher, Grades 5–8",
+   "department": "Middle School",
+   "level": "orta",
+   "category": "teach",
+   "type": "Full-time",
+   "start": "August 2027",
+   "is_new": false,
+   "summary": "Teach advanced English and support Model UN and debate in our Middle School.",
+   "responsibilities": [
+    "Teach English language and literature in Grades 5–8",
+    "Prepare students for Cambridge English exams",
+    "Co-lead the Model UN and debate clubs"
+   ],
+   "requirements": [
+    "Degree in English, Linguistics or Education with TEFL/CELTA or teaching licence",
+    "Native or near-native English",
+    "2+ years' secondary teaching experience"
+   ]
+  },
+  {
+   "_slug": "hs-chem",
+   "title": "Chemistry Teacher · YKS",
+   "department": "High School",
+   "level": "lise",
+   "category": "teach",
+   "type": "Full-time",
+   "start": "August 2027",
+   "is_new": false,
+   "summary": "Teach chemistry in Grades 9–12, including YKS preparation and lab-based learning.",
+   "responsibilities": [
+    "Teach chemistry in Grades 9–12 with regular lab work",
+    "Prepare students for the YKS with mock exams and feedback",
+    "Supervise research projects"
+   ],
+   "requirements": [
+    "Degree in Chemistry or Chemistry Education",
+    "Turkish Ministry of Education teaching qualification",
+    "Experience with YKS preparation"
+   ]
+  },
+  {
+   "_slug": "hs-uni",
+   "title": "University Counsellor",
+   "department": "High School",
+   "level": "lise",
+   "category": "lead",
+   "type": "Full-time",
+   "start": "January 2027",
+   "is_new": true,
+   "summary": "Guide High School students and families through university choices and applications in Türkiye and abroad.",
+   "responsibilities": [
+    "Meet students one-to-one from Grade 10 to build university plans",
+    "Support applications to the UK, Europe and North America",
+    "Organise university fairs, visits and parent information evenings",
+    "Track and report university outcomes"
+   ],
+   "requirements": [
+    "Bachelor's degree; a counselling qualification is a plus",
+    "Experience with UCAS, Common App or European applications",
+    "Excellent English and Turkish"
+   ]
+  },
+  {
+   "_slug": "sch-pe",
+   "title": "PE Teacher & Swimming Coach",
+   "department": "Whole school",
+   "level": "sch",
+   "category": "teach",
+   "type": "Full-time",
+   "start": "August 2027",
+   "is_new": false,
+   "summary": "Teach PE across the school and lead our swimming programme from Early Years to High School.",
+   "responsibilities": [
+    "Teach PE lessons in Primary and Middle School",
+    "Coach swimming and school teams",
+    "Organise sports days and inter-school competitions"
+   ],
+   "requirements": [
+    "Degree in Physical Education or Sports Science",
+    "Lifeguard and swimming coaching certificates",
+    "Experience with children of different ages"
+   ]
+  },
+  {
+   "_slug": "sch-counsel",
+   "title": "School Psychologist",
+   "department": "Whole school",
+   "level": "sch",
+   "category": "sup",
+   "type": "Full-time",
+   "start": "August 2027",
+   "is_new": false,
+   "summary": "Support student wellbeing across all levels and work with teachers and families to help every child thrive.",
+   "responsibilities": [
+    "Provide individual and group counselling",
+    "Run wellbeing and social-emotional programmes",
+    "Work with families and teachers on support plans"
+   ],
+   "requirements": [
+    "Degree in Psychology or Psychological Counselling and Guidance (PDR)",
+    "Experience in a school setting",
+    "Good English"
+   ]
+  },
+  {
+   "_slug": "sch-adm",
+   "title": "Admissions Officer",
+   "department": "Admissions office",
+   "level": "sch",
+   "category": "sup",
+   "type": "Full-time",
+   "start": "Immediate",
+   "is_new": false,
+   "summary": "Be the first friendly face for new families — answering enquiries, leading campus tours and guiding applications.",
+   "responsibilities": [
+    "Respond to enquiries by phone, email and in person",
+    "Lead campus tours and open days",
+    "Manage applications in our admissions system"
+   ],
+   "requirements": [
+    "Bachelor's degree",
+    "Excellent Turkish and English; a third language is a plus",
+    "Experience in customer-facing roles"
+   ]
+  },
+  {
+   "_slug": "lead-pyp",
+   "title": "Assistant Head of Primary",
+   "department": "Primary School",
+   "level": "ilk",
+   "category": "lead",
+   "type": "Full-time",
+   "start": "August 2027",
+   "is_new": false,
+   "summary": "Work alongside the Deputy Head to lead teaching and learning, assessment and teacher development in Primary.",
+   "responsibilities": [
+    "Lead curriculum planning and assessment in Grades 1–4",
+    "Coach and observe teachers",
+    "Teach a reduced timetable"
+   ],
+   "requirements": [
+    "Master's degree in Education preferred",
+    "5+ years' Primary teaching, 2+ years in a leadership role",
+    "Native or near-native English"
+   ]
+  }
+ ],
+ "why": [
+  {
+   "icon": "A",
+   "title": "Growth that's real",
+   "text": "40+ hours of training a year, in-house coaching and funding for courses and conferences.",
+   "color": "#53B8EA",
+   "light": false
+  },
+  {
+   "icon": "I",
+   "title": "A fair package",
+   "text": "Competitive salary, private health insurance, lunch and transport on school days.",
+   "color": "#FDC821",
+   "light": true
+  },
+  {
+   "icon": "S",
+   "title": "Small classes",
+   "text": "At most 18–20 students, with co-teachers in Early Years — time to know every child.",
+   "color": "#8A1531",
+   "light": false
+  },
+  {
+   "icon": "A",
+   "title": "Relocation support",
+   "text": "For international staff: flights, furnished housing support and help with work permits.",
+   "color": "#40A54A",
+   "light": false
+  },
+  {
+   "icon": "✦",
+   "title": "Tuition for your children",
+   "text": "A generous tuition discount for children of AISA staff.",
+   "color": "#7D7062",
+   "light": false
+  },
+  {
+   "icon": "☀",
+   "title": "Life in Alanya",
+   "text": "Sea, mountains and 300 days of sunshine — a very good place to live.",
+   "color": "#5E5348",
+   "light": false
+  }
+ ],
+ "pr": [
+  {
+   "title": "Apply online",
+   "text": "Send your CV and a short note through the form below.",
+   "when": "Day 1"
+  },
+  {
+   "title": "First conversation",
+   "text": "A 30-minute video call with HR and the head of level.",
+   "when": "Within 10 days"
+  },
+  {
+   "title": "Demo lesson",
+   "text": "Teach a short lesson on campus or online and meet the team.",
+   "when": "Week 2–3"
+  },
+  {
+   "title": "Offer & welcome",
+   "text": "Reference checks, an offer and a structured onboarding programme.",
+   "when": "Week 3–4"
+  }
+ ],
+ "vo": [
+  {
+   "quote": "I came for one year. Six years later, Alanya is home and AISA is my second family.",
+   "name": "Sarah Mitchell",
+   "role": "Early Years Teacher · from the UK",
+   "color": "#53B8EA",
+   "image": ""
+  },
+  {
+   "quote": "There's real trust here. I have the freedom to try new ideas — and colleagues who help me improve them.",
+   "name": "Burak Şen",
+   "role": "Coding & Robotics · Primary",
+   "color": "#FDC821",
+   "image": ""
+  },
+  {
+   "quote": "The training budget changed my career. I completed my master's while teaching here.",
+   "name": "Ece Toprak",
+   "role": "Science Teacher · Middle School",
+   "color": "#8A1531",
+   "image": ""
+  }
+ ]
+}

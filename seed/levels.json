@@ -1,0 +1,1195 @@
+[
+ {
+  "key": "oo",
+  "name": "Early Years",
+  "letter": "A",
+  "age_label": "Ages 3–5",
+  "grades": [
+   "Age 3",
+   "Age 4",
+   "Age 5"
+  ],
+  "home_text": "Happy children who learn through play. Our ASDF model supports every area of development.",
+  "home_image": "",
+  "coordinator": {
+   "name": "Elif Kaya",
+   "role": "Early Years Coordinator"
+  },
+  "apply_highlights": [
+   "Happy children who learn through play",
+   "Bilingual early learning in small groups",
+   "Nature, art and movement ateliers"
+  ],
+  "assessment": "A relaxed play session with your child and a short chat with you.",
+  "menu_links": [
+   {
+    "label": "Our approach",
+    "anchor": "a-approach"
+   },
+   {
+    "label": "A day with us",
+    "anchor": "a-day"
+   },
+   {
+    "label": "Play & ateliers",
+    "anchor": "a-prog"
+   }
+  ],
+  "color": "#53B8EA",
+  "light_bg": false,
+  "color_dark": "#2F8FC4",
+  "color_deep": "#0B3049",
+  "color_tint": "#EAF6FD",
+  "color_soft": "#9DD6F3",
+  "ph1": "#A9CDE0",
+  "ph2": "#6FA9C9",
+  "_slug": "early-years",
+  "hero": {
+   "eyebrow": "Ages 3–5 · Early Years",
+   "title": "Where curiosity\ntakes its *first steps.*",
+   "lead": "A warm, bilingual start to school life. Through play, nature and art, our youngest learners build the confidence, language and friendships that carry them forward.",
+   "image": "",
+   "video": "",
+   "caption": "A morning in Early Years · 1:20",
+   "apply_label": "Apply for Early Years →",
+   "visit_label": "Book a campus visit"
+  },
+  "facts": [
+   {
+    "value": "3–5",
+    "label": "Age range"
+   },
+   {
+    "value": "18",
+    "label": "Max. class size"
+   },
+   {
+    "value": "2",
+    "label": "Teachers per class"
+   },
+   {
+    "value": "12",
+    "label": "Hours of English / week"
+   }
+  ],
+  "subnav": {
+   "approach": "Our approach",
+   "day": "A day with us",
+   "prog": "Programme",
+   "ages": "Age groups",
+   "parents": "Parents",
+   "faq": "FAQ",
+   "apply": "Apply"
+  },
+  "approach": {
+   "eyebrow": "Our approach",
+   "title": "Play is how\nchildren *learn best.*",
+   "text": "Our Early Years classrooms are designed around children's questions. Teachers observe, listen and build on what sparks each child's interest — turning a fallen leaf, a song or a block tower into a learning moment. English and Turkish live side by side every day, so a second language grows as naturally as the first.",
+   "quote": "“We don't rush childhood. We give it the time, space and attention it deserves.”",
+   "quote_by": "Elif Kaya · Early Years Coordinator",
+   "image1": "",
+   "image2": ""
+  },
+  "day": {
+   "eyebrow": "A day with us",
+   "title": "From hello *to goodbye.*",
+   "lead": "A gentle rhythm that balances active and quiet time, indoors and outdoors, English and Turkish.",
+   "items": [
+    {
+     "time": "08:30",
+     "title": "Welcome & free play",
+     "text": "Children settle in, choose a corner and greet friends."
+    },
+    {
+     "time": "09:15",
+     "title": "Morning circle",
+     "text": "Songs, calendar and the day's plan — in English."
+    },
+    {
+     "time": "10:00",
+     "title": "Healthy snack",
+     "text": "Fresh fruit and a moment to talk together."
+    },
+    {
+     "time": "10:30",
+     "title": "Project time",
+     "text": "Small-group investigations and learning centres."
+    },
+    {
+     "time": "11:30",
+     "title": "Outdoor play",
+     "text": "Garden, sandpit, bikes and nature walks."
+    },
+    {
+     "time": "12:30",
+     "title": "Lunch",
+     "text": "Prepared daily in our own school kitchen."
+    },
+    {
+     "time": "13:15",
+     "title": "Rest & quiet time",
+     "text": "Nap for the 3s, quiet reading for older children."
+    },
+    {
+     "time": "14:30",
+     "title": "Atelier",
+     "text": "Art, music and movement with specialist teachers."
+    },
+    {
+     "time": "15:30",
+     "title": "Story & goodbye",
+     "text": "A shared story, then home time."
+    }
+   ]
+  },
+  "programme": {
+   "eyebrow": "Programme",
+   "title": "Four ways *we grow.*",
+   "items": [
+    {
+     "title": "Learning through play",
+     "text": "Play-based, child-led projects that build thinking, language and social skills.",
+     "image": "",
+     "tone": "t3"
+    },
+    {
+     "title": "Bilingual from day one",
+     "text": "An English-speaking and a Turkish-speaking teacher in every classroom.",
+     "image": "",
+     "tone": "t4"
+    },
+    {
+     "title": "Nature & outdoors",
+     "text": "Daily time in the garden; seasons, plants and animals become our curriculum.",
+     "image": "",
+     "tone": "t2"
+    },
+    {
+     "title": "Arts & movement",
+     "text": "Music, dance, painting and drama with specialist teachers every week.",
+     "image": "",
+     "tone": "t3"
+    }
+   ]
+  },
+  "groups": {
+   "eyebrow": "Age groups",
+   "title": "Three years,\n*three classrooms.*",
+   "image": "",
+   "items": [
+    {
+     "tab": "3 years",
+     "title": "Little Explorers",
+     "text": "Settling in gently: routines, friendships and lots of talking, singing and playing.",
+     "bullets": [
+      "Gradual adaptation period with families",
+      "Sensory play and early language",
+      "Nap time built into the day"
+     ]
+    },
+    {
+     "tab": "4 years",
+     "title": "Curious Minds",
+     "text": "Growing independence and longer projects driven by children's own questions.",
+     "bullets": [
+      "Project-based learning centres",
+      "Early maths through games",
+      "Weekly swimming and music"
+     ]
+    },
+    {
+     "tab": "5 years",
+     "title": "Ready for School",
+     "text": "A confident bridge to Primary School — reading, writing and number readiness.",
+     "bullets": [
+      "Phonics in English and Turkish",
+      "Primary School visits in spring",
+      "Problem-solving and teamwork"
+     ]
+    }
+   ]
+  },
+  "parents": {
+   "eyebrow": "Early Years parents",
+   "title": "In their *own words.*",
+   "videos": [
+    {
+     "name": "Zeynep A.",
+     "role": "parent of a 4-year-old",
+     "quote": "“Settling in was so gentle — she runs to class now.”",
+     "length": "0:48",
+     "video": "",
+     "image": ""
+    },
+    {
+     "name": "Burak T.",
+     "role": "parent of a 3-year-old",
+     "quote": "“He sings English songs at home all day.”",
+     "length": "0:52",
+     "video": "",
+     "image": ""
+    },
+    {
+     "name": "Selin K.",
+     "role": "parent of a 5-year-old",
+     "quote": "“The garden time is her favourite part.”",
+     "length": "1:05",
+     "video": "",
+     "image": ""
+    },
+    {
+     "name": "Murat D.",
+     "role": "parent of twins",
+     "quote": "“Two teachers per class really makes a difference.”",
+     "length": "0:44",
+     "video": "",
+     "image": ""
+    }
+   ]
+  },
+  "faq": {
+   "eyebrow": "FAQ",
+   "title": "Questions\n*parents ask.*",
+   "lead": "Can't find your answer? Call us on 0 (242) XXX XX XX.",
+   "items": [
+    {
+     "q": "At what age can my child start?",
+     "a": "Children who turn 3 before the start of the school year can join our 3-year-old class. We also accept applications during the year when places are available."
+    },
+    {
+     "q": "How does the settling-in period work?",
+     "a": "We plan a gradual two-week adaptation together with each family, starting with shorter days and a parent nearby, until your child feels at home."
+    },
+    {
+     "q": "Is the programme bilingual?",
+     "a": "Yes. Every classroom has an English-speaking and a Turkish-speaking teacher, and children hear both languages throughout the day."
+    },
+    {
+     "q": "What are the school hours?",
+     "a": "The school day runs from 08:30 to 15:30. An optional after-school club is available until 17:00."
+    },
+    {
+     "q": "Are meals provided?",
+     "a": "Breakfast snack, lunch and an afternoon snack are prepared daily in our own kitchen, with menus shared in advance."
+    },
+    {
+     "q": "Do you offer school transport?",
+     "a": "Yes, school bus services cover most areas of Alanya. Routes are confirmed at registration."
+    }
+   ]
+  },
+  "cta": {
+   "title": "Ready to begin\n*the journey?*",
+   "text": "Applications for 2026–2027 are open. We reply within one working day.",
+   "apply_label": "Apply for Early Years →",
+   "visit_label": "Book a visit"
+  },
+  "next_title": "Continue the journey"
+ },
+ {
+  "key": "ilk",
+  "name": "Primary School",
+  "letter": "I",
+  "age_label": "Grades 1–4",
+  "grades": [
+   "Grade 1",
+   "Grade 2",
+   "Grade 3",
+   "Grade 4"
+  ],
+  "home_text": "A love of reading, coding and strong foundations.",
+  "home_image": "",
+  "coordinator": {
+   "name": "Mert Aydın",
+   "role": "Deputy Head, Primary School"
+  },
+  "apply_highlights": [
+   "A love of reading and strong English",
+   "Coding and inquiry-based projects",
+   "Chess, music and swimming"
+  ],
+  "assessment": "A friendly reading and maths activity with a Primary teacher.",
+  "menu_links": [
+   {
+    "label": "Academic programme",
+    "anchor": "a-prog"
+   },
+   {
+    "label": "English & reading",
+    "anchor": "a-approach"
+   },
+   {
+    "label": "Coding",
+    "anchor": "a-prog"
+   },
+   {
+    "label": "Clubs",
+    "anchor": "a-day"
+   }
+  ],
+  "color": "#FDC821",
+  "light_bg": true,
+  "color_dark": "#A87E00",
+  "color_deep": "#5C4500",
+  "color_tint": "#FDF6DC",
+  "color_soft": "#FDDC6B",
+  "ph1": "#F6E3A6",
+  "ph2": "#E9B312",
+  "_slug": "primary-school",
+  "hero": {
+   "eyebrow": "Grades 1–4 · Primary School",
+   "title": "Strong roots,\n*bright minds.*",
+   "lead": "The years when children fall in love with reading, numbers and asking “why?”. Small classes, two languages and plenty of hands-on learning build solid foundations — and the confidence to use them.",
+   "image": "",
+   "video": "",
+   "caption": "A morning in Primary · 1:35",
+   "apply_label": "Apply for Primary School →",
+   "visit_label": "Book a campus visit"
+  },
+  "facts": [
+   {
+    "value": "1–4",
+    "label": "Grades"
+   },
+   {
+    "value": "20",
+    "label": "Max. class size"
+   },
+   {
+    "value": "12",
+    "label": "Hours of English / week"
+   },
+   {
+    "value": "30+",
+    "label": "Clubs & activities"
+   }
+  ],
+  "subnav": {
+   "approach": "Our approach",
+   "day": "A day with us",
+   "prog": "Programme",
+   "ages": "Grades",
+   "parents": "Parents",
+   "faq": "FAQ",
+   "apply": "Apply"
+  },
+  "approach": {
+   "eyebrow": "Our approach",
+   "title": "Curious learners,\n*solid foundations.*",
+   "text": "Primary at AISA balances structure with discovery. Literacy and numeracy are taught daily and carefully, while inquiry projects connect science, history and art to the world children see around them. Every child has a homeroom teacher who knows them well, and English is a real working language — used in lessons, projects and play.",
+   "quote": "“We want children to leave Primary reading for pleasure, thinking for themselves and kind to one another.”",
+   "quote_by": "Mert Aydın · Deputy Head, Primary School",
+   "image1": "",
+   "image2": ""
+  },
+  "day": {
+   "eyebrow": "A day with us",
+   "title": "A day in *Primary.*",
+   "lead": "Focused lessons in the morning, projects, sport and clubs in the afternoon — with time to play in between.",
+   "items": [
+    {
+     "time": "08:20",
+     "title": "Arrival & breakfast club",
+     "text": "Children arrive, settle in and say good morning."
+    },
+    {
+     "time": "08:40",
+     "title": "Homeroom",
+     "text": "Attendance, news of the day and a quick reading warm-up."
+    },
+    {
+     "time": "09:00",
+     "title": "Literacy",
+     "text": "Reading, writing and phonics in English and Turkish."
+    },
+    {
+     "time": "10:20",
+     "title": "Break",
+     "text": "Snack and playground time."
+    },
+    {
+     "time": "10:40",
+     "title": "Maths",
+     "text": "Number sense, problem-solving and hands-on materials."
+    },
+    {
+     "time": "12:00",
+     "title": "Lunch",
+     "text": "Hot lunch from our own school kitchen."
+    },
+    {
+     "time": "13:00",
+     "title": "Inquiry project",
+     "text": "Science, social studies and art woven into one theme."
+    },
+    {
+     "time": "14:20",
+     "title": "PE, music or coding",
+     "text": "Specialist lessons rotate through the week."
+    },
+    {
+     "time": "15:30",
+     "title": "Clubs & home time",
+     "text": "Optional clubs until 17:00."
+    }
+   ]
+  },
+  "programme": {
+   "eyebrow": "Programme",
+   "title": "Four pillars *of Primary.*",
+   "items": [
+    {
+     "title": "Reading for life",
+     "text": "A daily reading programme, a well-stocked library and reading buddies across grades.",
+     "image": "",
+     "tone": "t3"
+    },
+    {
+     "title": "Maths that makes sense",
+     "text": "Concrete materials and real problems before abstract rules.",
+     "image": "",
+     "tone": "t4"
+    },
+    {
+     "title": "Coding & robotics",
+     "text": "Computational thinking from Grade 1, with LEGO® robotics in Grades 3–4.",
+     "image": "",
+     "tone": "t2"
+    },
+    {
+     "title": "Arts, sport & music",
+     "text": "Weekly swimming, an instrument programme and an annual stage performance.",
+     "image": "",
+     "tone": "t3"
+    }
+   ]
+  },
+  "groups": {
+   "eyebrow": "Grades",
+   "title": "Four grades,\n*one journey.*",
+   "image": "",
+   "items": [
+    {
+     "tab": "Grade 1",
+     "title": "Starting to read",
+     "text": "A gentle transition from Early Years, with play still at the heart of learning.",
+     "bullets": [
+      "Phonics in English and Turkish",
+      "Learning through stations and games",
+      "Buddy system with Grade 4 students"
+     ]
+    },
+    {
+     "tab": "Grade 2",
+     "title": "Growing confidence",
+     "text": "Children read independently and begin to explain their thinking.",
+     "bullets": [
+      "Daily guided reading groups",
+      "Early science investigations",
+      "First class assembly on stage"
+     ]
+    },
+    {
+     "tab": "Grade 3",
+     "title": "Thinking deeper",
+     "text": "Longer projects, research skills and more responsibility.",
+     "bullets": [
+      "LEGO® robotics and coding",
+      "Class library and book clubs",
+      "Swimming and team sports"
+     ]
+    },
+    {
+     "tab": "Grade 4",
+     "title": "Ready for Middle",
+     "text": "The last year of Primary builds independence and study habits.",
+     "bullets": [
+      "Exhibition of learning",
+      "Study skills and planners",
+      "Transition days with Middle School"
+     ]
+    }
+   ]
+  },
+  "parents": {
+   "eyebrow": "Primary School parents",
+   "title": "In their *own words.*",
+   "videos": [
+    {
+     "name": "Deniz Y.",
+     "role": "parent of a Grade 2 student",
+     "quote": "“She reads to her little brother every night now.”",
+     "length": "0:51",
+     "video": "",
+     "image": ""
+    },
+    {
+     "name": "Kerem A.",
+     "role": "parent of a Grade 4 student",
+     "quote": "“The robotics club is all he talks about.”",
+     "length": "0:46",
+     "video": "",
+     "image": ""
+    },
+    {
+     "name": "Gül S.",
+     "role": "parent of a Grade 1 student",
+     "quote": "“The move from Early Years felt completely natural.”",
+     "length": "0:58",
+     "video": "",
+     "image": ""
+    },
+    {
+     "name": "Anna M.",
+     "role": "parent of two Primary students",
+     "quote": "“Teachers really know each child by name and by heart.”",
+     "length": "1:02",
+     "video": "",
+     "image": ""
+    }
+   ]
+  },
+  "faq": {
+   "eyebrow": "FAQ",
+   "title": "Questions\n*parents ask.*",
+   "lead": "Can't find your answer? Call our Primary office on 0 (242) XXX XX XX.",
+   "items": [
+    {
+     "q": "When can my child start Grade 1?",
+     "a": "Children who turn 6 by the end of September (in line with Ministry of Education rules) can start Grade 1. We will confirm eligibility at your first meeting."
+    },
+    {
+     "q": "How much of the day is in English?",
+     "a": "Around 12 hours a week are taught in English, including literacy, inquiry projects and some specialist lessons. Turkish curriculum subjects are taught in Turkish."
+    },
+    {
+     "q": "Is there homework?",
+     "a": "Light, purposeful homework: daily reading at home plus a short weekly task. We keep afternoons free for family time and clubs."
+    },
+    {
+     "q": "How do you report progress?",
+     "a": "Through two parent–teacher conferences, written reports each term and the parent portal, where teachers share learning updates."
+    },
+    {
+     "q": "What clubs are available?",
+     "a": "More than 30 clubs across the year — from chess, choir and drama to football, robotics and swimming."
+    },
+    {
+     "q": "Do you offer school transport?",
+     "a": "Yes, school bus services cover most areas of Alanya. Routes are confirmed at registration."
+    }
+   ]
+  },
+  "cta": {
+   "title": "Ready for\n*the next chapter?*",
+   "text": "Applications for 2026–2027 are open. We reply within one working day.",
+   "apply_label": "Apply for Primary School →",
+   "visit_label": "Book a visit"
+  },
+  "next_title": "Continue the journey"
+ },
+ {
+  "key": "orta",
+  "name": "Middle School",
+  "letter": "S",
+  "age_label": "Grades 5–8",
+  "grades": [
+   "Grade 5",
+   "Grade 6",
+   "Grade 7",
+   "Grade 8"
+  ],
+  "home_text": "One-to-one coaching and a personal LGS plan to reach every goal.",
+  "home_image": "",
+  "coordinator": {
+   "name": "Selin Demir",
+   "role": "Head of Middle School"
+  },
+  "apply_highlights": [
+   "One-to-one coaching and a personal LGS plan",
+   "STEM lab and robotics",
+   "Second foreign language options"
+  ],
+  "assessment": "Short English and maths placement tasks, plus a conversation about goals.",
+  "menu_links": [
+   {
+    "label": "LGS preparation",
+    "anchor": "a-prog"
+   },
+   {
+    "label": "One-to-one coaching",
+    "anchor": "a-approach"
+   },
+   {
+    "label": "STEM & robotics",
+    "anchor": "a-day"
+   },
+   {
+    "label": "Second foreign language",
+    "anchor": "a-prog"
+   }
+  ],
+  "color": "#8A1531",
+  "light_bg": false,
+  "color_dark": "#8A1531",
+  "color_deep": "#4E0B1B",
+  "color_tint": "#F6ECEE",
+  "color_soft": "#E6A3B3",
+  "ph1": "#D9B7BD",
+  "ph2": "#A14A5E",
+  "_slug": "middle-school",
+  "hero": {
+   "eyebrow": "Grades 5–8 · Middle School",
+   "title": "Finding their voice,\n*shaping their path.*",
+   "lead": "Middle school is where students discover what they love and learn how to learn. With personal coaching, a clear LGS plan and a rich programme beyond the classroom, every student grows in skill and in character.",
+   "image": "",
+   "video": "",
+   "caption": "A day in Middle School · 1:40",
+   "apply_label": "Apply for Middle School →",
+   "visit_label": "Book a campus visit"
+  },
+  "facts": [
+   {
+    "value": "5–8",
+    "label": "Grades"
+   },
+   {
+    "value": "20",
+    "label": "Max. class size"
+   },
+   {
+    "value": "12",
+    "label": "Hours of English / week"
+   },
+   {
+    "value": "1:1",
+    "label": "Academic coaching"
+   }
+  ],
+  "subnav": {
+   "approach": "Our approach",
+   "day": "A day with us",
+   "prog": "Programme",
+   "ages": "Grades",
+   "parents": "Parents",
+   "faq": "FAQ",
+   "apply": "Apply"
+  },
+  "approach": {
+   "eyebrow": "Our approach",
+   "title": "Ambition,\n*with support.*",
+   "text": "We combine a strong Ministry curriculum with an international outlook. Subject specialists teach every lesson, and each student meets regularly with a personal coach to set goals, review progress and plan the week. From Grade 7, a personalised LGS plan prepares students for the high-school entrance exam — without losing sight of curiosity, creativity and wellbeing.",
+   "quote": "“Our job is to help every student find out what they are capable of — and then go a little further.”",
+   "quote_by": "Selin Demir · Head of Middle School",
+   "image1": "",
+   "image2": ""
+  },
+  "day": {
+   "eyebrow": "A day with us",
+   "title": "A week *with purpose.*",
+   "lead": "Subject lessons, coaching and study time, balanced with sport, the arts and service projects.",
+   "items": [
+    {
+     "time": "08:20",
+     "title": "Arrival",
+     "text": "Students arrive and check in with their homeroom."
+    },
+    {
+     "time": "08:40",
+     "title": "Advisory",
+     "text": "Goal-setting, planners and the week ahead."
+    },
+    {
+     "time": "09:00",
+     "title": "Core subjects",
+     "text": "Maths, science, Turkish and English with specialists."
+    },
+    {
+     "time": "10:20",
+     "title": "Break",
+     "text": "Snack and time outdoors."
+    },
+    {
+     "time": "10:40",
+     "title": "Core subjects",
+     "text": "Social studies, languages and project work."
+    },
+    {
+     "time": "12:10",
+     "title": "Lunch",
+     "text": "Hot lunch from our own school kitchen."
+    },
+    {
+     "time": "13:00",
+     "title": "Labs & studios",
+     "text": "Science lab, design studio or coding."
+    },
+    {
+     "time": "14:20",
+     "title": "Coaching & study",
+     "text": "Personal coaching, guided study and LGS practice."
+    },
+    {
+     "time": "15:30",
+     "title": "Sport & clubs",
+     "text": "Teams, arts and clubs until 17:00."
+    }
+   ]
+  },
+  "programme": {
+   "eyebrow": "Programme",
+   "title": "Four ways *we stretch.*",
+   "items": [
+    {
+     "title": "Personal coaching",
+     "text": "Every student has a coach who meets them one-to-one to plan goals and progress.",
+     "image": "",
+     "tone": "t3"
+    },
+    {
+     "title": "LGS strategy",
+     "text": "A personalised plan with diagnostic tests, small-group lessons and progress tracking.",
+     "image": "",
+     "tone": "t4"
+    },
+    {
+     "title": "English & a second language",
+     "text": "Advanced English plus German or Spanish from Grade 5.",
+     "image": "",
+     "tone": "t2"
+    },
+    {
+     "title": "Leadership & service",
+     "text": "Student council, Model UN club and community projects in Alanya.",
+     "image": "",
+     "tone": "t3"
+    }
+   ]
+  },
+  "groups": {
+   "eyebrow": "Grades",
+   "title": "Four grades,\n*clear milestones.*",
+   "image": "",
+   "items": [
+    {
+     "tab": "Grade 5",
+     "title": "A confident start",
+     "text": "A structured welcome into subject teaching and new routines.",
+     "bullets": [
+      "Orientation week and buddy system",
+      "Study-skills programme",
+      "Second language begins"
+     ]
+    },
+    {
+     "tab": "Grade 6",
+     "title": "Exploring interests",
+     "text": "Students try new clubs, sports and project-based learning.",
+     "bullets": [
+      "Science fair and design projects",
+      "Outdoor education trip",
+      "Coaching every two weeks"
+     ]
+    },
+    {
+     "tab": "Grade 7",
+     "title": "Building towards LGS",
+     "text": "Diagnostic testing and a personal LGS roadmap begin.",
+     "bullets": [
+      "Personal LGS plan",
+      "Small-group skill sessions",
+      "Model UN club"
+     ]
+    },
+    {
+     "tab": "Grade 8",
+     "title": "Ready for High School",
+     "text": "Focused LGS preparation alongside leadership roles.",
+     "bullets": [
+      "Weekly practice exams and feedback",
+      "High-school guidance meetings",
+      "Grade 8 graduation project"
+     ]
+    }
+   ]
+  },
+  "parents": {
+   "eyebrow": "Middle School parents",
+   "title": "In their *own words.*",
+   "videos": [
+    {
+     "name": "Hakan B.",
+     "role": "parent of a Grade 8 student",
+     "quote": "“The LGS plan made the year feel calm and organised.”",
+     "length": "0:55",
+     "video": "",
+     "image": ""
+    },
+    {
+     "name": "Laura P.",
+     "role": "parent of a Grade 6 student",
+     "quote": "“She found her confidence on the debate team.”",
+     "length": "0:49",
+     "video": "",
+     "image": ""
+    },
+    {
+     "name": "Okan T.",
+     "role": "parent of a Grade 7 student",
+     "quote": "“His coach knows exactly where he needs support.”",
+     "length": "1:04",
+     "video": "",
+     "image": ""
+    },
+    {
+     "name": "Seda K.",
+     "role": "parent of a Grade 5 student",
+     "quote": "“The move from Primary was smooth and well planned.”",
+     "length": "0:42",
+     "video": "",
+     "image": ""
+    }
+   ]
+  },
+  "faq": {
+   "eyebrow": "FAQ",
+   "title": "Questions\n*parents ask.*",
+   "lead": "Can't find your answer? Call our Middle School office on 0 (242) XXX XX XX.",
+   "items": [
+    {
+     "q": "How do you prepare students for the LGS?",
+     "a": "From Grade 7, each student receives a personal LGS plan based on diagnostic tests. Small-group lessons, weekly practice exams and coaching sessions track progress throughout the year."
+    },
+    {
+     "q": "Which foreign languages are offered?",
+     "a": "English is taught at an advanced level, and students choose German or Spanish as a second foreign language from Grade 5."
+    },
+    {
+     "q": "What does a personal coach do?",
+     "a": "Coaches meet students one-to-one to set goals, review grades and plan their study time. They are also the first point of contact for parents."
+    },
+    {
+     "q": "Can students join mid-year?",
+     "a": "Yes, when places are available. We arrange placement tasks in English and maths and a settling-in plan for new students."
+    },
+    {
+     "q": "What activities are there after school?",
+     "a": "Sports teams, Model UN, robotics, drama, music ensembles and community service clubs run until 17:00."
+    },
+    {
+     "q": "Do you offer school transport?",
+     "a": "Yes, school bus services cover most areas of Alanya. Routes are confirmed at registration."
+    }
+   ]
+  },
+  "cta": {
+   "title": "Ready to find\n*their voice?*",
+   "text": "Applications for 2026–2027 are open. We reply within one working day.",
+   "apply_label": "Apply for Middle School →",
+   "visit_label": "Book a visit"
+  },
+  "next_title": "Continue the journey"
+ },
+ {
+  "key": "lise",
+  "name": "High School",
+  "letter": "A",
+  "age_label": "Grades 9–12",
+  "grades": [
+   "Grade 9",
+   "Grade 10",
+   "Grade 11",
+   "Grade 12"
+  ],
+  "home_text": "YKS preparation, university counselling abroad and Model UN.",
+  "home_image": "",
+  "coordinator": {
+   "name": "Can Öztürk",
+   "role": "Head of High School"
+  },
+  "apply_highlights": [
+   "YKS preparation and individual mentoring",
+   "University counselling abroad",
+   "Model UN and leadership projects"
+  ],
+  "assessment": "English placement, a review of recent reports and a meeting with the Head of High School.",
+  "menu_links": [
+   {
+    "label": "YKS preparation",
+    "anchor": "a-prog"
+   },
+   {
+    "label": "University counselling abroad",
+    "anchor": "a-prog"
+   },
+   {
+    "label": "Model UN",
+    "anchor": "a-approach"
+   },
+   {
+    "label": "Scholarships",
+    "anchor": "a-faq"
+   }
+  ],
+  "color": "#40A54A",
+  "light_bg": false,
+  "color_dark": "#2E8037",
+  "color_deep": "#16451B",
+  "color_tint": "#EBF6EC",
+  "color_soft": "#9FD8A5",
+  "ph1": "#BFDCB9",
+  "ph2": "#5FA868",
+  "_slug": "high-school",
+  "hero": {
+   "eyebrow": "Grades 9–12 · High School",
+   "title": "Ready for university,\n*ready for the world.*",
+   "lead": "Rigorous academics, YKS preparation and international university counselling — alongside the leadership, service and independence that prepare young adults for life after AISA.",
+   "image": "",
+   "video": "",
+   "caption": "Life in High School · 1:50",
+   "apply_label": "Apply for High School →",
+   "visit_label": "Book a campus visit"
+  },
+  "facts": [
+   {
+    "value": "9–12",
+    "label": "Grades"
+   },
+   {
+    "value": "18",
+    "label": "Max. class size"
+   },
+   {
+    "value": "3",
+    "label": "Languages taught"
+   },
+   {
+    "value": "1:1",
+    "label": "University counselling"
+   }
+  ],
+  "subnav": {
+   "approach": "Our approach",
+   "day": "A day with us",
+   "prog": "Programme",
+   "ages": "Grades",
+   "parents": "Parents",
+   "faq": "FAQ",
+   "apply": "Apply"
+  },
+  "approach": {
+   "eyebrow": "Our approach",
+   "title": "Challenge,\n*choice, character.*",
+   "text": "High school students follow the Turkish national curriculum with an international lens, choosing elective pathways in the later years. A dedicated university counselling office supports applications in Türkiye and abroad, while YKS preparation is built into the timetable from Grade 11. Beyond the classroom, Model UN, research projects and service learning help students become thoughtful, independent adults.",
+   "quote": "“We prepare students not only for exams and universities, but for the choices they will make long after them.”",
+   "quote_by": "Can Öztürk · Head of High School",
+   "image1": "",
+   "image2": ""
+  },
+  "day": {
+   "eyebrow": "A day with us",
+   "title": "A day *in High School.*",
+   "lead": "Demanding lessons, independent study and a life beyond the classroom — with more freedom each year.",
+   "items": [
+    {
+     "time": "08:20",
+     "title": "Arrival",
+     "text": "Students arrive and check in with their advisor."
+    },
+    {
+     "time": "08:40",
+     "title": "Lessons",
+     "text": "Core subjects taught by specialist teachers."
+    },
+    {
+     "time": "10:20",
+     "title": "Break",
+     "text": "Time with friends in the courtyard."
+    },
+    {
+     "time": "10:40",
+     "title": "Electives",
+     "text": "Pathway subjects chosen in Grades 11–12."
+    },
+    {
+     "time": "12:10",
+     "title": "Lunch",
+     "text": "Hot lunch from our own school kitchen."
+    },
+    {
+     "time": "13:00",
+     "title": "Languages",
+     "text": "Advanced English and a second foreign language."
+    },
+    {
+     "time": "14:20",
+     "title": "Study & counselling",
+     "text": "Independent study, YKS sessions or counselling meetings."
+    },
+    {
+     "time": "15:30",
+     "title": "Clubs & teams",
+     "text": "Model UN, sports, research and service projects."
+    },
+    {
+     "time": "17:00",
+     "title": "Exam prep",
+     "text": "Optional YKS and SAT/IELTS sessions."
+    }
+   ]
+  },
+  "programme": {
+   "eyebrow": "Programme",
+   "title": "Four paths *forward.*",
+   "items": [
+    {
+     "title": "YKS preparation",
+     "text": "Built into the timetable from Grade 11, with diagnostics, mock exams and small-group lessons.",
+     "image": "",
+     "tone": "t3"
+    },
+    {
+     "title": "University counselling",
+     "text": "One-to-one guidance for universities in Türkiye, Europe, the UK and North America.",
+     "image": "",
+     "tone": "t4"
+    },
+    {
+     "title": "International exams",
+     "text": "IELTS, TOEFL and SAT preparation for students applying abroad.",
+     "image": "",
+     "tone": "t2"
+    },
+    {
+     "title": "Leadership & research",
+     "text": "Model UN, student council, research projects and service learning.",
+     "image": "",
+     "tone": "t3"
+    }
+   ]
+  },
+  "groups": {
+   "eyebrow": "Grades",
+   "title": "Four years,\n*one destination.*",
+   "image": "",
+   "items": [
+    {
+     "tab": "Grade 9",
+     "title": "A strong start",
+     "text": "Settling into high school with study skills and a broad curriculum.",
+     "bullets": [
+      "Orientation and advisor programme",
+      "Career interest inventory",
+      "Clubs and team sports"
+     ]
+    },
+    {
+     "tab": "Grade 10",
+     "title": "Exploring pathways",
+     "text": "Students explore subjects and careers before choosing a pathway.",
+     "bullets": [
+      "Pathway information evenings",
+      "Research project",
+      "Community service programme"
+     ]
+    },
+    {
+     "tab": "Grade 11",
+     "title": "Focused preparation",
+     "text": "Elective pathways begin, with YKS preparation and university research.",
+     "bullets": [
+      "YKS lessons in the timetable",
+      "University fair and campus visits",
+      "IELTS / SAT preparation"
+     ]
+    },
+    {
+     "tab": "Grade 12",
+     "title": "Launch year",
+     "text": "Final exams, applications and graduation — with close support throughout.",
+     "bullets": [
+      "Weekly mock exams and feedback",
+      "Application and personal statement support",
+      "Graduation and alumni network"
+     ]
+    }
+   ]
+  },
+  "parents": {
+   "eyebrow": "High School parents",
+   "title": "In their *own words.*",
+   "videos": [
+    {
+     "name": "Aylin K.",
+     "role": "parent of a Grade 12 student",
+     "quote": "“The counselling team guided us through every application.”",
+     "length": "1:06",
+     "video": "",
+     "image": ""
+    },
+    {
+     "name": "Tom R.",
+     "role": "parent of a Grade 10 student",
+     "quote": "“He has grown so much through Model UN.”",
+     "length": "0:47",
+     "video": "",
+     "image": ""
+    },
+    {
+     "name": "Merve Ç.",
+     "role": "parent of a Grade 11 student",
+     "quote": "“YKS preparation is structured, not stressful.”",
+     "length": "0:53",
+     "video": "",
+     "image": ""
+    },
+    {
+     "name": "Elif & Can D.",
+     "role": "parents of an alumna",
+     "quote": "“She felt fully ready for university abroad.”",
+     "length": "1:10",
+     "video": "",
+     "image": ""
+    }
+   ]
+  },
+  "faq": {
+   "eyebrow": "FAQ",
+   "title": "Questions\n*parents ask.*",
+   "lead": "Can't find your answer? Call our High School office on 0 (242) XXX XX XX.",
+   "items": [
+    {
+     "q": "Do you prepare students for the YKS?",
+     "a": "Yes. YKS preparation is part of the timetable from Grade 11, with diagnostic tests, regular mock exams and small-group lessons. Optional evening sessions are also available."
+    },
+    {
+     "q": "Can students apply to universities abroad?",
+     "a": "Yes. Our university counsellor supports applications to Europe, the UK and North America, including personal statements, references and IELTS, TOEFL or SAT preparation."
+    },
+    {
+     "q": "Which languages are taught?",
+     "a": "Students study Turkish, advanced English and a second foreign language (German or Spanish)."
+    },
+    {
+     "q": "How are pathways chosen?",
+     "a": "In Grade 10, students and families meet with advisors to choose an elective pathway based on interests, strengths and university goals."
+    },
+    {
+     "q": "Can students join in Grade 10 or 11?",
+     "a": "Yes, when places are available. Admission includes an English placement test, a review of recent reports and a meeting with the Head of High School."
+    },
+    {
+     "q": "Do you offer school transport?",
+     "a": "Yes, school bus services cover most areas of Alanya. Routes are confirmed at registration."
+    }
+   ]
+  },
+  "cta": {
+   "title": "Ready for\n*what comes next?*",
+   "text": "Applications for 2026–2027 are open. We reply within one working day.",
+   "apply_label": "Apply for High School →",
+   "visit_label": "Book a visit"
+  },
+  "next_title": "Continue the journey"
+ }
+]

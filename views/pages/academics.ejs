@@ -1,0 +1,12 @@
+<%- include('../partials/top') %>
+<main class="demo on" id="d3">
+  <section class="x3-top"><div class="wrap"><nav class="bc"><a href="/">Home</a><i>/</i><span><%= plain(title) %></span></nav>
+    <div class="g"><h1><%- em(P.hero.title) %></h1><p class="lead" style="max-width:440px"><%= P.hero.lead %></p></div></div></section>
+  <div class="wrap x3-lay"><nav class="x3-list" id="x3L"></nav><div id="x3P"></div></div>
+  <section class="sec x3-tags" id="clubs"><div class="wrap">
+    <div style="display:flex;justify-content:space-between;align-items:flex-end;gap:30px;flex-wrap:wrap"><div><span class="eyebrow"><%= P.clubs.eyebrow %></span><h2 class="h2" style="margin-top:12px"><%- em(P.clubs.title) %></h2></div><div class="chips" data-chips="3"></div></div>
+    <div class="x3-cloud" id="cl3"></div>
+  </div></section>
+  <section class="cta-band"><div class="wrap"><h2 class="h2"><%- em(P.cta.title) %></h2><div class="act"><% if ((P.cta.btn1 || {}).label) { %><a href="<%= url(P.cta.btn1.url) %>" class="btn w"><%= P.cta.btn1.label %></a><% } %><% if ((P.cta.btn2 || {}).label) { %><a href="<%= url(P.cta.btn2.url) %>" class="btn o"><%= P.cta.btn2.label %></a><% } %></div></div></section>
+</main>
+<%- include('../partials/bottom') %>

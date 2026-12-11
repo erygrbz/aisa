@@ -1,0 +1,63 @@
+<%- include('../partials/top') %>
+<% const H = P.hero || {}, E = P.event || {}, FM = P.form || {}, TH = P.thanks || {}; %>
+<main class="od">
+  <section class="od-top"><div class="wrap">
+    <% if (H.eyebrow) { %><small class="od-ey"><%= H.eyebrow %></small><% } %>
+    <h1><%- em(H.title) %></h1>
+    <% if (H.lead) { %><p><%= H.lead %></p><% } %>
+  </div></section>
+  <div class="od-pass">
+    <div class="od-stub">
+      <span class="mk"><img src="<%= url((S.general || {}).logo_mark || '/img/mark.png') %>" alt=""></span>
+      <% if (w.ok) { %><div class="dt"><div class="day"><%= w.dd %></div><div class="mo"><%= w.month %></div></div><% } %>
+      <dl>
+        <% if (w.ok) { %><div><dt>Day</dt><dd><%= w.day %></dd></div><% } %>
+        <% if (w.time) { %><div><dt>Time</dt><dd><%= w.time %></dd></div><% } %>
+        <% if (E.place) { %><div><dt>Place</dt><dd><%= E.place %></dd></div><% } %>
+      </dl>
+    </div>
+    <span class="od-perf" aria-hidden="true"></span>
+    <div class="od-body" id="odBody">
+      <% if (!pd.open) { %>
+        <div class="od-closed"><h3>Registration <em>is closed.</em></h3><p><%= E.closed_text %></p><a class="od-cta" href="/contact">Contact us <span class="ar">→</span></a></div>
+      <% } else { %>
+      <form id="odF" novalidate>
+        <div class="od-fields">
+          <p class="od-sec" style="--c:#53B8EA"><i></i>Parent</p>
+          <div class="od-flds">
+            <div class="od-f" data-r="parent"><label for="odP">Full name</label><input id="odP" name="parent" placeholder="e.g. Sarah Smith" autocomplete="name"><span class="er">Please enter your first and last name.</span></div>
+            <div class="od-row"><div class="od-f" data-r="phone"><label for="odT">Phone</label><input id="odT" name="phone" type="tel" placeholder="+90 5__ ___ __ __" autocomplete="tel"><span class="er">Please enter a valid phone number.</span></div>
+              <div class="od-f" data-r="email"><label for="odE">E-mail</label><input id="odE" name="email" type="email" placeholder="you@example.com" autocomplete="email"><span class="er">Please enter a valid e-mail.</span></div></div>
+            <label class="od-tg"><input type="checkbox" name="wa_same" id="odSame" checked><i></i><svg viewBox="0 0 24 24" fill="currentColor" aria-hidden="true"><path d="M12 2a10 10 0 0 0-8.6 15.1L2 22l5-1.3A10 10 0 1 0 12 2zm5.3 14.1c-.2.6-1.3 1.2-1.8 1.2-.5.1-1 .2-3.3-.7-2.8-1.1-4.5-4-4.7-4.2-.1-.2-1.1-1.5-1.1-2.8s.7-2 1-2.3c.2-.3.5-.3.7-.3h.5c.2 0 .4 0 .6.5l.8 2c.1.2.1.3 0 .5l-.3.5-.4.4c-.1.1-.3.3-.1.6.2.3.7 1.2 1.6 1.9 1.1 1 2 1.3 2.3 1.4.3.1.5.1.6-.1l.9-1c.2-.3.4-.2.6-.1l1.9.9c.3.1.5.2.5.3.1.2.1.7-.1 1.3z"/></svg>WhatsApp is the same number</label>
+            <div class="od-f" data-r="whatsapp" id="odWaF" hidden><label for="odW">WhatsApp</label><input id="odW" name="whatsapp" type="tel" placeholder="+90 5__ ___ __ __"><span class="er">Please enter a valid WhatsApp number.</span></div>
+          </div>
+          <p class="od-sec" style="--c:#FDC821"><i></i>Child</p>
+          <div class="od-flds">
+            <div class="od-f" data-r="child"><label for="odC">Child's full name</label><input id="odC" name="child" placeholder="e.g. Emma Smith"><span class="er">Please enter your child's name.</span></div>
+            <div class="od-row"><div class="od-f" data-r="age"><label for="odA">Age</label><select id="odA" name="age"><option value="">Select</option><% for (let a = 3; a <= 17; a++) { %><option value="<%= a %>"><%= a %> years</option><% } %></select><span class="er">Please choose an age.</span></div>
+              <div class="od-f" data-r="grade"><label for="odG">Grade</label><select id="odG" name="grade"><option value="">Select</option>
+                <% ['Early Years', 'Primary School', 'Middle School', 'High School'].forEach(lv => { %><optgroup label="<%= lv %>"><% pd.grades.filter(g => g[2] === lv).forEach(g => { %><option value="<%= g[0] %>"><%= g[1] %></option><% }) %></optgroup><% }) %>
+              </select><span class="er">Please choose a grade.</span></div></div>
+          </div>
+          <input class="hp-field" name="website" tabindex="-1" autocomplete="off" aria-hidden="true">
+          <label class="od-chk" data-r="kvkk"><input type="checkbox" name="kvkk"><span>I have read and accept the <a href="<%= legalUrl %>" target="_blank">privacy notice (KVKK)</a>.</span></label>
+          <div class="od-foot"><% if (FM.seats_text) { %><span class="od-seats"><i></i><%- em(FM.seats_text) %></span><% } %><button class="od-cta" id="odGo"><%= FM.button || 'Get my pass' %> <span class="ar">→</span></button></div>
+          <p class="od-err" id="odErr" hidden></p>
+          <% if (FM.note) { %><p class="od-note"><%= FM.note %></p><% } %>
+        </div>
+        <div class="od-ok" id="odOk" hidden>
+          <span class="chk"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.4" stroke-linecap="round" stroke-linejoin="round"><path d="M5 12.5l4.5 4.5L19 7.5"/></svg></span>
+          <h3><%- em(TH.title) %></h3><p id="odOkT"></p><small class="ref" id="odRef"></small>
+          <div class="acts">
+            <a class="cal" href="/open-day.ics" download>📅 <%= TH.calendar_label || 'Add to calendar' %></a>
+            <% if (pd.gcal) { %><a href="<%= pd.gcal %>" target="_blank" rel="noopener">Google Calendar</a><% } %>
+            <a href="<%= pd.map %>" target="_blank" rel="noopener">📍 Directions</a>
+          </div>
+          <% if (TH.reminder_note) { %><p class="rem">🔔 <%= TH.reminder_note %></p><% } %>
+        </div>
+      </form>
+      <% } %>
+    </div>
+  </div>
+</main>
+<%- include('../partials/bottom') %>

@@ -1,0 +1,14 @@
+<%- include('_auth') %>
+<img src="/img/logo.png" alt="AISA">
+<h1><%= A.t('setup_title') %></h1>
+<p><%= A.t('setup_text') %></p>
+<% if (error) { %><div class="flash err"><%= error %></div><% } %>
+<form method="post" action="/admin/setup">
+  <input type="hidden" name="_csrf" value="<%= A.csrf %>">
+  <% if (needKey) { %><div class="fl"><label for="sk"><%= A.lang === 'tr' ? 'Kurulum anahtarı' : 'Setup key' %></label><input id="sk" type="password" name="setup_key" required><div class="help">.env → SETUP_KEY</div></div><% } %>
+  <div class="fl"><label for="nm"><%= A.t('name') %></label><input id="nm" type="text" name="name" value="<%= form.name || '' %>" required></div>
+  <div class="fl"><label for="em"><%= A.t('email') %></label><input id="em" type="email" name="email" value="<%= form.email || '' %>" required autocomplete="username"></div>
+  <div class="fl"><label for="pw"><%= A.t('password') %></label><input id="pw" type="password" name="password" required minlength="8" autocomplete="new-password"><div class="help"><%= A.t('password_short') %></div></div>
+  <button class="b d"><%= A.t('create_account') %> →</button>
+</form>
+<%- include('_auth_end') %>

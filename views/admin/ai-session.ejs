@@ -1,0 +1,58 @@
+<%
+  const T = (tr, en) => A.L({ tr, en });
+  const f = rows[0], l = rows[rows.length - 1];
+  const ACTL = { apply: T('Online başvuru', 'Apply online'), visit: T('Kampüs ziyareti', 'Campus visit'), call: T('Arama', 'Call'), contact: T('İletişim', 'Contact'), events: T('Etkinlikler', 'Events'), levels: T('Kademeler', 'Levels'), whatsapp: 'WhatsApp' };
+  const WA = events.filter(e => e.kind === 'whatsapp');
+  const tin = rows.reduce((a, r) => a + (+r.tokens_in || 0), 0), tout = rows.reduce((a, r) => a + (+r.tokens_out || 0), 0);
+  const langs = [...new Set(rows.map(r => r.lang))].map(x => LN[x] || x).join(', ');
+  const fmt = s => A.esc(s).replace(/\*\*([^*]+)\*\*/g, '<b>$1</b>');
+%>
+<%- include('_top', { pageTitle: T('Sohbet', 'Conversation'), crumbs: [[T('Yapay zeka', 'AI assistant'), '/admin/ai'], [T('Sohbetler', 'Conversations'), '/admin/ai?tab=chats'], [String(session).slice(0, 8)]] }) %>
+<style>
+.ss-g{display:grid;grid-template-columns:minmax(0,1fr) 340px;gap:16px;align-items:start}
+.ss{background:var(--white);border:1px solid var(--stone);border-radius:18px;padding:22px;display:flex;flex-direction:column;gap:14px}
+.ss .u{align-self:flex-end;max-width:78%;background:#26211D;color:#fff;padding:11px 15px;border-radius:16px 16px 4px 16px;font-size:14px;line-height:1.55;white-space:pre-wrap}
+.ss .a{align-self:flex-start;max-width:86%;background:#7D7062;color:#fff;padding:12px 16px;border-radius:16px 16px 16px 4px;font-size:14px;line-height:1.65;white-space:pre-wrap}
+.ss .a.err{background:#FBE3E3;color:#9b2c2c}
+.ss .a b{color:#fff}
+.ss .m{font-size:11.5px;color:var(--taupe);display:flex;gap:6px;flex-wrap:wrap;align-items:center;margin-top:-6px}
+.ss .m.r{justify-content:flex-end}
+.ss .m .pill{font-size:11px;padding:2px 8px}
+.ss .m form{display:inline}
+.pill.todo{background:#FFF1CC;color:#7a5a00}.pill.click{background:#E2F1FA;color:#1f6a93}.pill.done{background:#E3F3E5;color:#2F7F38}.pill.err{background:#FBE3E3;color:#9b2c2c}
+.ss-g .kv{grid-template-columns:118px minmax(0,1fr)!important}.ss-g .kv dd{word-break:break-word}
+@media (max-width:1000px){.ss-g{grid-template-columns:1fr}}
+</style>
+<div class="ph-h"><div><h1><%= T('Sohbet', 'Conversation') %></h1><p><%= String(f.created_at).slice(0, 16) %> → <%= String(l.created_at).slice(11, 16) %> · <%= rows.length %> <%= T('soru', 'questions') %> · <%= langs %></p></div>
+  <div class="acts"><a class="b" href="/admin/ai?tab=chats">← <%= T('Sohbetler', 'Conversations') %></a></div></div>
+<div class="ss-g">
+  <div class="ss">
+    <% rows.forEach(r => { %>
+      <div class="u" dir="auto"><%= r.q %></div>
+      <div class="m r"><%= String(r.created_at).slice(11, 16) %><%= r.page ? ' · ' + r.page : '' %></div>
+      <div class="a <%= r.ok ? '' : 'err' %>" dir="auto"><%- r.ok ? fmt(r.a) : A.esc(r.error || T('Hata', 'Error')) %></div>
+      <div class="m">
+        <span><%= LN[r.lang] || r.lang %> · <%= r.provider === 'openai' ? 'ChatGPT' : 'Claude' %> · <%= (r.ms / 1000).toFixed(1) %>s</span>
+        <% if (r.unknown && !r.taught) { %><span class="pill todo"><%= T('Cevaplayamadı', 'Not answered') %></span><% } %>
+        <% if (r.taught) { %><span class="pill done"><%= T('Öğretildi', 'Taught') %></span><% } %>
+        <% if (r.rating === 1) { %><span class="pill done">👍</span><% } else if (r.rating === -1) { %><span class="pill err">👎</span><% } %>
+        <% String(r.actions || '').split(',').filter(Boolean).forEach(a => { const c = String(r.clicked || '').split(',').includes(a); %><span class="pill <%= c ? 'click' : '' %>"><%= c ? '✓ ' : '' %><%= ACTL[a] || a %></span><% }) %>
+        <a class="lnk" href="/admin/ai/chats/<%= r.id %>/teach">✎ <%= T('Öğret', 'Teach') %></a>
+      </div>
+    <% }) %>
+  </div>
+  <div class="card">
+    <h3 style="margin-bottom:12px"><%= T('Özet', 'Summary') %></h3>
+    <dl class="kv">
+      <dt><%= T('Cihaz', 'Device') %></dt><dd><%= f.source === 'mobile' ? T('Mobil', 'Mobile') : f.source === 'admin' ? 'Test' : T('Masaüstü', 'Desktop') %></dd>
+      <dt><%= T('Başladığı sayfa', 'Started on') %></dt><dd><%= f.page || '—' %></dd>
+      <dt><%= T('Dil', 'Language') %></dt><dd><%= langs %></dd>
+      <dt><%= T('Cevaplanamayan', 'Unanswered') %></dt><dd><%= rows.filter(r => r.unknown && r.ok).length %></dd>
+      <dt><%= T('Tıklanan butonlar', 'Buttons clicked') %></dt><dd><%= [...new Set(rows.flatMap(r => String(r.clicked || '').split(',').filter(Boolean)))].map(a => ACTL[a] || a).join(', ') || '—' %></dd>
+      <dt>WhatsApp</dt><dd><% if (WA.length) { %><span class="pill click" style="background:#DDF6E6;color:#16733a">✓ <%= T('Canlı görüşmeye geçti', 'Moved to live chat') %></span><div class="muted" style="margin-top:4px"><%= WA.map(e => String(e.created_at).slice(11, 16)).join(', ') %></div><% } else { %>—<% } %></dd>
+      <dt>Token</dt><dd><%= tin.toLocaleString('tr-TR') %> / <%= tout.toLocaleString('tr-TR') %><%= cost.i || cost.o ? ' · $' + ((tin * cost.i + tout * cost.o) / 1e6).toFixed(4) : '' %></dd>
+      <dt><%= T('Sohbet no', 'Session') %></dt><dd style="word-break:break-all;font-size:12px"><%= session %></dd>
+    </dl>
+  </div>
+</div>
+<%- include('_bottom') %>

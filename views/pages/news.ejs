@@ -1,0 +1,19 @@
+<%- include('../partials/top') %>
+<main class="demo on" id="d1">
+  <div class="view on" data-v="list">
+    <section class="j-top"><div class="wrap">
+      <nav class="bc"><a href="/">Home</a><i>/</i><span><%= plain(title) %></span></nav>
+      <div class="g"><h1><%- em(P.hero.title) %></h1><div class="chips" data-filter="1"></div></div>
+      <a class="j-feat" id="jFeat" href="#"></a>
+    </div></section>
+    <div class="wrap j-lay">
+      <div><div class="j-bar"><div class="j-cat" id="jCat"></div><small style="color:var(--taupe);font-size:13px" id="jCount"></small></div><div id="jList"></div><div class="more"><button type="button" id="jMore">Load older stories</button></div></div>
+      <aside class="j-side"><div class="board" data-board></div>
+        <% const NL = P.newsletter || {}; if (NL.show !== false) { %>
+        <div class="j-nl"><% if (NL.title) { %><h5><%= NL.title %></h5><% } %><% if (NL.text) { %><p><%= NL.text %></p><% } %><form id="nlForm" novalidate><input type="email" name="email" required placeholder="<%= NL.placeholder %>" aria-label="E-mail"><input class="hp-field" name="website" tabindex="-1" autocomplete="off" aria-hidden="true"><button><%= NL.button %></button></form></div>
+        <% } %>
+      </aside>
+    </div>
+  </div>
+</main>
+<%- include('../partials/bottom') %>

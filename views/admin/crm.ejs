@@ -1,0 +1,112 @@
+<%
+  const T = (tr, en) => A.L({ tr, en });
+  const SL = s => s[A.lang] || s.en;
+  const SM = Object.fromEntries(STAGES.map(s => [s.k, s]));
+  const qs = o => { const p = Object.assign({}, f, { p: '' }, o); return '?' + Object.entries(p).filter(([k, v]) => v).map(([k, v]) => k + '=' + encodeURIComponent(v)).join('&'); };
+  const n = v => Number(v || 0).toLocaleString('tr-TR');
+  const pipeTotal = Object.values(pipe).reduce((a, b) => a + b, 0);
+  const active = pipeTotal - (pipe.enrolled || 0) - (pipe.lost || 0);
+  const conv = kpi.total ? Math.round((+kpi.enrolled || 0) * 100 / kpi.total) : 0;
+  /* 30-day sparkline */
+  const days = []; const dm = Object.fromEntries(daily.map(r => [String(r.d).slice(0, 10), +r.n]));
+  for (let i = 29; i >= 0; i--) { const t = new Date(Date.now() - i * 864e5); const k = t.getFullYear() + '-' + String(t.getMonth() + 1).padStart(2, '0') + '-' + String(t.getDate()).padStart(2, '0'); days.push([k, dm[k] || 0]); }
+  const dmax = Math.max(1, ...days.map(d => d[1]));
+  const icon = m => !m ? '<span class="cm-m no" title="—">–</span>' : m.ok ? '<span class="cm-m ok" title="' + String(m.created_at).slice(0, 16) + '">✓</span>' : '<span class="cm-m err" title="' + String(m.created_at).slice(0, 16) + '">!</span>';
+  const filtered = f.st || f.lv || f.q || f.from || f.to || f.src;
+%>
+<%- include('_top', { pageTitle: T('Başvurular · CRM', 'Applications · CRM'), crumbs: [['CRM'], [T('Başvurular', 'Applications')]] }) %>
+<style>
+.cm-kpi{display:grid;grid-template-columns:repeat(4,minmax(0,1fr));gap:12px;margin-bottom:16px}
+.cm-spark{display:flex;align-items:flex-end;gap:2px;height:30px;margin-top:10px}
+.cm-spark i{flex:1;background:var(--oo);border-radius:2px 2px 0 0;min-height:2px;opacity:.85}
+.cm-spark i.z{background:var(--stone);opacity:.6}
+.cm-pipe{background:var(--white);border:1px solid var(--stone);border-radius:18px;padding:18px 20px;margin-bottom:16px}
+.cm-pipe h3{display:flex;justify-content:space-between;align-items:baseline;font-size:14px;font-weight:600;margin-bottom:12px}
+.cm-pipe h3 small{font-weight:400;color:var(--taupe-d);font-size:12.5px}
+.cm-bar{display:flex;height:12px;border-radius:8px;overflow:hidden;background:var(--sand);margin-bottom:14px}
+.cm-bar i{display:block;height:100%}
+.cm-st{display:grid;grid-template-columns:repeat(7,minmax(0,1fr));gap:8px}
+.cm-st a{border:1px solid var(--stone);border-radius:14px;padding:10px 12px;display:block;transition:.15s;position:relative}
+.cm-st a:hover{border-color:var(--ink)}
+.cm-st a.on{border-color:var(--ink);box-shadow:inset 0 0 0 1px var(--ink)}
+.cm-st b{display:block;font-family:var(--serif);font-weight:300;font-size:28px;line-height:1.1}
+.cm-st span{display:flex;align-items:center;gap:6px;font-size:12px;color:var(--taupe-d);line-height:1.25}
+.cm-st span::before{content:"";width:8px;height:8px;border-radius:50%;background:var(--k);flex:none}
+.cm-f{display:flex;gap:8px;flex-wrap:wrap;align-items:center;margin-bottom:16px}
+.cm-f input,.cm-f select{height:42px;border:1px solid var(--stone);border-radius:30px;padding:0 16px;background:var(--white);outline:0}
+.cm-f input[type=search]{flex:1;min-width:220px;max-width:340px}
+.cm-f input:focus,.cm-f select:focus{border-color:var(--ink)}
+.cm-f label{font-size:12px;color:var(--taupe-d)}
+.cm-stage{appearance:none;-webkit-appearance:none;border:0;border-radius:20px;padding:6px 26px 6px 12px;font-size:12.5px;font-weight:500;background:color-mix(in srgb,var(--k) 18%,#fff) url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' width='10' height='6'%3E%3Cpath d='M1 1l4 4 4-4' stroke='%2326211D' fill='none' stroke-width='1.5'/%3E%3C/svg%3E") no-repeat right 10px center;cursor:pointer;color:var(--ink);box-shadow:inset 0 0 0 1px color-mix(in srgb,var(--k) 45%,transparent)}
+.cm-m{display:inline-grid;place-items:center;width:20px;height:20px;border-radius:50%;font-size:11px;font-weight:700;margin-right:4px}
+.cm-m.ok{background:var(--ok-bg);color:var(--ok)}.cm-m.err{background:var(--err-bg);color:var(--err)}.cm-m.no{background:var(--sand);color:var(--taupe)}
+.cm-ml{font-size:11px;color:var(--taupe);display:block;margin-top:3px}
+.tbl .t2{font-weight:600}
+.cm-src{display:inline-block;background:#F3E9D8;color:#5E5348;border-radius:10px;padding:1px 8px;font-size:11.5px;font-weight:600;margin-right:4px}
+.cm-new{display:inline-block;width:7px;height:7px;border-radius:50%;background:var(--oo);margin-right:6px;vertical-align:middle}
+@media (max-width:1100px){.cm-st{grid-template-columns:repeat(4,minmax(0,1fr))}.cm-kpi{grid-template-columns:repeat(2,minmax(0,1fr))}}
+@media (max-width:600px){.cm-st{grid-template-columns:repeat(2,minmax(0,1fr))}}
+</style>
+
+<div class="ph-h"><div><h1><%= T('Başvurular', 'Applications') %></h1><p><%= T('Web sitesinden gelen tüm online başvurular. Aşamaları takip edin, not alın, Excel olarak indirin.', 'Every online application from the website. Track stages, add notes and download as Excel.') %></p></div>
+  <div class="acts">
+    <a class="b" href="/admin/crm/mails">✉ <%= T('Mail tasarımları', 'E-mail designs') %></a>
+    <% if (A.isAdmin) { %><a class="b" href="/admin/settings/crm"><%= T('Ayarlar', 'Settings') %></a><% } %>
+    <% if (A.can('crm_export')) { %><a class="b d" href="/admin/crm/export.xlsx<%= qs({}) === '?' ? '' : qs({}) %>">⬇ <%= T('Excel indir', 'Download Excel') %><%= filtered ? ' (' + T('filtreli', 'filtered') + ')' : '' %></a><% } %>
+  </div></div>
+<% if (A.query.deleted) { %><div class="flash ok"><%= T('Başvuru silindi.', 'Application deleted.') %></div><% } %>
+<% if (!smtp) { %><div class="flash" style="background:var(--warn-bg);color:var(--warn)">⚠ <%= T('Mail sunucusu (SMTP) ayarlanmamış — veliye ve ekibe mail gitmiyor.', 'The e-mail server (SMTP) is not set up — no e-mails are being sent.') %> <% if (A.isAdmin) { %><a href="/admin/settings/email" style="text-decoration:underline"><%= T('Şimdi ayarlayın →', 'Set it up →') %></a><% } %></div><% } else if (cfg.team_on !== false && !(cfg.team_to || []).length) { %><div class="flash" style="background:var(--warn-bg);color:var(--warn)">⚠ <%= T('Bilgi maili alacak kişi eklenmemiş.', 'No info e-mail recipients yet.') %> <% if (A.isAdmin) { %><a href="/admin/settings/crm" style="text-decoration:underline"><%= T('Ekleyin →', 'Add them →') %></a><% } %></div><% } %>
+
+<div class="cm-kpi">
+  <a class="stat" href="/admin/crm" style="--k:var(--oo)"><b><%= n(kpi.total) %></b><span><%= T('Toplam başvuru', 'Total applications') %></span>
+    <div class="cm-spark" title="<%= T('Son 30 gün', 'Last 30 days') %>"><% days.forEach(d => { %><i class="<%= d[1] ? '' : 'z' %>" style="height:<%= Math.max(7, d[1] / dmax * 100) %>%" title="<%= d[0] %> · <%= d[1] %>"></i><% }) %></div></a>
+  <div class="stat" style="--k:var(--ilk)"><b><%= n(kpi.month) %></b><span><%= T('Bu ay', 'This month') %></span><small><%= T('Son 7 gün', 'Last 7 days') %>: <%= n(kpi.week) %></small></div>
+  <a class="stat" href="<%= qs({ st: 'new' }) %>" style="--k:var(--orta)"><b><%= n(active) %></b><span><%= T('Süreçte olan', 'In progress') %></span><small><%= n(kpi.unread) %> <%= T('henüz açılmadı', 'not opened yet') %></small></a>
+  <a class="stat" href="<%= qs({ st: 'enrolled' }) %>" style="--k:var(--lise)"><b>%<%= conv %></b><span><%= T('Kayda dönüşüm', 'Conversion to enrolment') %></span><small><%= n(kpi.enrolled) %> <%= T('kayıt', 'enrolled') %> · <%= n(kpi.lost) %> <%= T('vazgeçti', 'lost') %></small></a>
+</div>
+
+<div class="cm-pipe">
+  <h3><%= T('Başvuru hunisi', 'Pipeline') %><small><%= T('Bir aşamaya tıklayarak filtreleyin', 'Click a stage to filter') %></small></h3>
+  <div class="cm-bar"><% STAGES.forEach(s => { if (pipe[s.k]) { %><i style="width:<%= pipe[s.k] * 100 / pipeTotal %>%;background:<%= s.c %>" title="<%= SL(s) %> · <%= pipe[s.k] %>"></i><% } }) %></div>
+  <div class="cm-st"><% STAGES.forEach(s => { %><a href="<%= qs({ st: f.st === s.k ? '' : s.k }) %>" class="<%= f.st === s.k ? 'on' : '' %>" style="--k:<%= s.c %>"><b><%= n(pipe[s.k]) %></b><span><%= SL(s) %></span></a><% }) %></div>
+</div>
+
+<form class="cm-f" method="get">
+  <% if (f.st) { %><input type="hidden" name="st" value="<%= f.st %>"><% } %>
+  <input type="search" name="q" value="<%= f.q %>" placeholder="<%= T('Ad, telefon, e-posta, başvuru no…', 'Name, phone, e-mail, reference…') %>">
+  <select name="src" onchange="this.form.submit()"><option value=""><%= T('Tüm kaynaklar', 'All sources') %></option><option value="site" <%= f.src === 'site' ? 'selected' : '' %>><%= T('Web sitesi başvuru formu', 'Website application form') %></option><option value="landing" <%= f.src === 'landing' ? 'selected' : '' %>><%= T('Tüm landing sayfaları', 'All landing pages') %></option><% (srcList || []).forEach(x => { %><option value="landing:<%= x %>" <%= f.src === 'landing:' + x ? 'selected' : '' %>>Landing · /<%= x %></option><% }) %></select>
+  <select name="lv" onchange="this.form.submit()"><option value=""><%= T('Tüm kademeler', 'All levels') %></option><% levelsUsed.forEach(l => { %><option <%= f.lv === l ? 'selected' : '' %>><%= l %></option><% }) %></select>
+  <label><%= T('Başlangıç', 'From') %></label><input type="date" name="from" value="<%= f.from %>">
+  <label><%= T('Bitiş', 'To') %></label><input type="date" name="to" value="<%= f.to %>">
+  <button class="b d"><%= T('Filtrele', 'Filter') %></button>
+  <% if (filtered) { %><a class="b" href="/admin/crm"><%= T('Temizle', 'Clear') %></a><% } %>
+</form>
+
+<div class="tbl-wrap">
+<% if (!rows.length) { %><div class="empty"><%= T('Bu filtreye uyan başvuru yok.', 'No applications match.') %></div><% } else { %>
+<table class="tbl resp">
+  <thead><tr><th><%= T('Öğrenci', 'Student') %></th><th><%= T('Veli', 'Parent') %></th><th><%= T('Aşama', 'Stage') %></th><th><%= T('Mailler', 'E-mails') %></th><th><%= T('Tarih', 'Received') %></th></tr></thead>
+  <tbody>
+  <% rows.forEach(r => { const d = r.d; const s = SM[r.stage] || STAGES[0]; const m = mails[r.id] || {}; %>
+    <tr class="rowlink" data-href="/admin/crm/<%= r.id %>">
+      <td><span class="t2"><% if (r.status === 'new') { %><i class="cm-new" title="<%= T('Yeni', 'New') %>"></i><% } %><%= d.student || r.name %></span><% if (d.source === 'landing') { %><div class="muted"><span class="cm-src"><%= T('Landing', 'Landing') %> · /<%= d.landing %></span> <% if (d.request === 'price') { %><b style="color:#8A1531"><%= T('Ücret bilgisi', 'Fee info') %></b><% } else { %><%= T('Ziyaret', 'Visit') %>: <%= String(d.visit_date || '').split('-').reverse().join('.') %><% } %><%= d.child_age ? ' · ' + d.child_age + ' ' + T('yaş', 'yrs') : '' %></div><% } else { %><div class="muted"><%= [d.grade, d.level].filter(Boolean).join(' · ') %></div><% } %></td>
+      <td><%= d.parent || r.name %><div class="muted"><%= d.phone || r.phone %> · <%= d.email || r.email %></div></td>
+      <td><select class="cm-stage" data-id="<%= r.id %>" style="--k:<%= s.c %>" aria-label="<%= T('Aşama', 'Stage') %>"><% STAGES.forEach(x => { %><option value="<%= x.k %>" <%= x.k === r.stage ? 'selected' : '' %>><%= SL(x) %></option><% }) %></select></td>
+      <td><%- icon(m.mail_applicant) %><%- icon(m.mail_team) %><span class="cm-ml"><%= T('veli · ekip', 'parent · team') %></span></td>
+      <td class="muted"><%= String(r.created_at).slice(0, 16) %><div><%= r.ref %></div></td>
+    </tr>
+  <% }) %>
+  </tbody>
+</table>
+<% } %>
+</div>
+<% if (pages > 1) { %><div class="pager"><% if (page > 1) { %><a class="b sm" href="<%= qs({ p: page - 1 }) %>">← <%= A.t('previous') %></a><% } %><span><%= page %> / <%= pages %> · <%= n(total) %></span><% if (page < pages) { %><a class="b sm" href="<%= qs({ p: page + 1 }) %>"><%= A.t('next') %> →</a><% } %></div><% } %>
+<script>
+(function(){var C={<%- STAGES.map(s => JSON.stringify(s.k) + ':' + JSON.stringify(s.c)).join(',') %>};
+document.querySelectorAll('.cm-stage').forEach(function(sel){sel.addEventListener('change',function(){
+  sel.style.setProperty('--k',C[sel.value]);sel.disabled=true;
+  fetch('/admin/crm/'+sel.dataset.id+'/stage',{method:'POST',headers:{'content-type':'application/json','accept':'application/json','x-csrf-token':'<%= A.csrf %>'},body:JSON.stringify({stage:sel.value})})
+   .then(function(r){return r.json()}).then(function(r){sel.disabled=false;if(window.ADMIN&&ADMIN.toast)ADMIN.toast(r.ok?'<%= T('Aşama güncellendi', 'Stage updated') %>':'Error',!r.ok)}).catch(function(){sel.disabled=false});
+});});})();
+</script>
+<%- include('_bottom') %>

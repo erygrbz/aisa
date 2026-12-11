@@ -1,0 +1,355 @@
+<%
+  const T = (tr, en) => A.L({ tr, en });
+  const n = v => Number(v || 0).toLocaleString('tr-TR');
+  const pct = (a, b) => (+b ? Math.round((+a || 0) * 100 / +b) : 0);
+  const tabs = [['overview', T('Genel bakış', 'Overview')], ['chats', T('Sohbetler', 'Conversations')], ['messages', T('Arama kayıtları', 'Search log')], ['test', T('Bağlantı & test', 'Connection & test')]];
+  const turl = (t, o) => { const p = Object.assign({ tab: t === 'overview' ? '' : t, r: R === 30 ? '' : R }, o || {}); return '/admin/ai?' + Object.entries(p).filter(([k, v]) => v !== '' && v != null && v !== 'all').map(([k, v]) => k + '=' + encodeURIComponent(v)).join('&'); };
+  const ACTL = { apply: T('Online başvuru', 'Apply online'), visit: T('Kampüs ziyareti', 'Campus visit'), call: T('Arama', 'Call'), contact: T('İletişim', 'Contact'), events: T('Etkinlikler', 'Events'), levels: T('Kademeler', 'Levels'), whatsapp: 'WhatsApp' };
+  const dev = s => s === 'mobile' ? T('Mobil', 'Mobile') : s === 'admin' ? 'Test' : T('Masaüstü', 'Desktop');
+  const statusPill = r => !r.ok ? `<span class="pill err">${T('Hata', 'Error')}</span>` : r.unknown && !r.taught ? `<span class="pill todo">${T('Öğretilecek', 'To teach')}</span>` : r.taught ? `<span class="pill done">${T('Öğretildi', 'Taught')}</span>` : `<span class="pill">${T('Cevaplandı', 'Answered')}</span>`;
+%>
+<%- include('_top', { pageTitle: T('Yapay zeka', 'AI assistant'), crumbs: [[T('Yapay zeka', 'AI assistant')]] }) %>
+<style>
+.ai-tabs{display:flex;gap:4px;border-bottom:1px solid var(--stone);margin:-6px 0 22px;overflow-x:auto}
+.ai-tabs a{padding:12px 16px;font-size:14px;color:var(--taupe-d);border-bottom:2px solid transparent;margin-bottom:-1px;white-space:nowrap;display:flex;align-items:center;gap:6px}
+.ai-tabs a.on{color:var(--ink);border-color:var(--ink);font-weight:500}
+.ai-tabs .bd{background:#FFF1CC;color:#7a5a00;border-radius:10px;padding:1px 7px;font-size:11.5px}
+.ai-bar{display:flex;justify-content:space-between;align-items:center;gap:12px;flex-wrap:wrap;margin-bottom:16px}
+.ai-k{display:grid;grid-template-columns:repeat(4,minmax(0,1fr));gap:12px;margin-bottom:16px}
+.ai-k .stat b{font-size:38px}
+.ai-k .dl{font-size:11.5px;margin-left:6px;font-family:var(--sans);font-weight:500}
+.ai-k .dl.up{color:var(--ok)}.ai-k .dl.dn{color:var(--err)}
+.ai-2{display:grid;grid-template-columns:minmax(0,1fr) minmax(0,1fr);gap:16px;margin-bottom:16px}
+.ai-c{background:var(--white);border:1px solid var(--stone);border-radius:18px;padding:20px 22px;min-width:0}
+.ai-c h3{font-size:15px;font-weight:600;margin-bottom:4px;display:flex;justify-content:space-between;gap:10px;align-items:baseline}
+.ai-c h3 small{font-weight:400;color:var(--taupe-d);font-size:12.5px}
+.ai-c .sub{font-size:12.5px;color:var(--taupe-d);margin-bottom:14px}
+.lg{display:flex;gap:16px;font-size:12.5px;color:var(--taupe-d);margin-bottom:8px;flex-wrap:wrap}
+.lg i{display:inline-block;width:10px;height:10px;border-radius:3px;margin-right:6px;vertical-align:-1px}
+.ch svg{display:block;width:100%;height:auto;overflow:visible}
+.ch .gl{stroke:#EDE6DC;stroke-width:1}
+.ch text{font-size:11px;fill:#8A7F73;font-family:var(--sans)}
+.ch rect[data-tip]{cursor:default}
+.ch .hit{fill:transparent}
+.ch g.col:hover .hit{fill:rgba(38,33,29,.05)}
+.hb{display:grid;gap:9px}
+.hb .r{display:grid;grid-template-columns:120px minmax(0,1fr) 84px;gap:10px;align-items:center;font-size:13px}
+.hb .r span:first-child{overflow:hidden;text-overflow:ellipsis;white-space:nowrap}
+.hb .t{height:10px;background:var(--sand);border-radius:6px;overflow:hidden}
+.hb .t i{display:block;height:100%;background:#3A9FD6;border-radius:6px}
+.hb .v{text-align:right;color:var(--taupe-d);font-variant-numeric:tabular-nums}
+.split{display:flex;height:12px;border-radius:7px;overflow:hidden;gap:2px;background:var(--white);margin:8px 0 6px}
+.split i{display:block;height:100%}
+.split-l{display:flex;justify-content:space-between;font-size:12.5px;color:var(--taupe-d)}
+.mini{display:grid;gap:18px}
+.tq{display:grid;gap:0}
+.tq a,.tq div.it{display:grid;grid-template-columns:28px minmax(0,1fr) auto;gap:10px;align-items:center;padding:9px 0;border-top:1px solid var(--sand);font-size:13.5px}
+.tq>*:first-child{border-top:0}
+.tq .no{width:24px;height:24px;border-radius:50%;background:var(--sand);display:grid;place-items:center;font-size:11.5px;color:var(--taupe-d)}
+.tq .qq{overflow:hidden;text-overflow:ellipsis;white-space:nowrap}
+.tq .c{font-size:12px;color:var(--taupe-d);white-space:nowrap}
+.fn .r{display:grid;grid-template-columns:110px minmax(0,1fr) 92px;gap:10px;align-items:center;font-size:13px;margin-bottom:10px}
+.fn .tt{position:relative;height:18px;background:var(--sand);border-radius:6px;overflow:hidden}
+.fn .tt i{position:absolute;left:0;top:0;bottom:0;background:#9CCDEB;border-radius:6px}
+.fn .tt b{position:absolute;left:0;top:0;bottom:0;background:#3A9FD6;border-radius:6px}
+.fn .v{text-align:right;font-size:12px;color:var(--taupe-d)}
+.wa-dot{display:inline-block;width:9px;height:9px;border-radius:50%;background:#25D366;margin-right:8px;box-shadow:0 0 0 4px rgba(37,211,102,.18)}
+.wa-g{display:grid;grid-template-columns:minmax(0,1fr) minmax(0,1.4fr);gap:24px}
+.wa-k{display:grid;grid-template-columns:repeat(3,minmax(0,1fr));gap:12px;align-content:start}
+.wa-k>div:not(.wa-src):not(.chips){background:#EAF8EF;border-radius:14px;padding:12px 14px}
+.wa-k b{display:block;font-family:var(--serif);font-weight:300;font-size:30px;line-height:1.1}
+.wa-k span{font-size:12px;color:var(--taupe-d)}
+.wa-src{grid-column:1/-1;display:grid;grid-template-columns:1fr 1fr;gap:6px 14px;font-size:12.5px}
+.wa-src span{display:flex;justify-content:space-between;border-bottom:1px dashed var(--sand);padding:4px 0}
+.wa-src b{font-family:var(--sans);font-size:13px;display:inline;font-weight:600;color:var(--ink)}
+.wa-k .chips{grid-column:1/-1}
+.tq .wa-n{background:#25D366;color:#0b2e17}
+.pill.wa{background:#DDF6E6;color:#16733a}
+@media (max-width:1100px){.wa-g{grid-template-columns:1fr}}
+.tip{position:fixed;z-index:999;pointer-events:none;background:#26211D;color:#fff;font-size:12px;line-height:1.5;padding:8px 11px;border-radius:10px;box-shadow:0 10px 30px rgba(0,0,0,.2);opacity:0;transition:opacity .1s;white-space:nowrap}
+.tip.on{opacity:1}
+.ai-hero{display:grid;grid-template-columns:1.2fr 1fr;gap:16px;margin-bottom:16px}
+.ai-st{display:flex;gap:16px;align-items:flex-start}
+.ai-st .orb{width:52px;height:52px;border-radius:50%;background:#7D7062;color:#FDC821;display:grid;place-items:center;flex:none;position:relative}
+.ai-st .orb::before{content:"";position:absolute;inset:-3px;border-radius:50%;padding:2.5px;background:conic-gradient(#53B8EA,#FDC821,#D9465C,#40A54A,#53B8EA);-webkit-mask:linear-gradient(#000 0 0) content-box,linear-gradient(#000 0 0);-webkit-mask-composite:xor;mask-composite:exclude}
+.ai-st .orb svg{width:22px;height:22px}
+.ai-st h3{margin:0 0 4px}
+.ai-ok{color:#2F7F38}.ai-no{color:var(--err,#C0392B)}
+.ai-prov{display:grid;grid-template-columns:1fr 1fr;gap:10px;margin-top:16px}
+.ai-prov div{border:1px solid var(--stone);border-radius:14px;padding:12px 14px}
+.ai-prov b{display:block;font-size:14px}
+.ai-prov small{color:var(--taupe);font-size:12px;display:block;margin-top:2px;word-break:break-all}
+.ai-prov .b{margin-top:10px}
+.ai-prov .main{border-color:var(--ink)}
+.ai-test{display:flex;flex-direction:column;height:100%}
+.ai-log{flex:1;min-height:260px;max-height:420px;overflow:auto;background:var(--cream,#F7F3EE);border-radius:14px;padding:14px;display:flex;flex-direction:column;gap:10px}
+.ai-log .u{align-self:flex-end;background:#26211D;color:#fff;padding:9px 13px;border-radius:14px 14px 4px 14px;max-width:85%;font-size:13.5px}
+.ai-log .a{align-self:flex-start;background:#fff;border:1px solid var(--stone);padding:10px 13px;border-radius:14px 14px 14px 4px;max-width:92%;font-size:13.5px;line-height:1.6;white-space:pre-wrap}
+.ai-log .m{font-size:11px;color:var(--taupe);margin-top:4px;white-space:normal}
+.ai-log .e{color:var(--err,#C0392B);font-size:12.5px}
+.ai-in{display:flex;gap:8px;margin-top:10px}
+.ai-in input{flex:1;height:44px;border-radius:22px;border:1px solid var(--stone);padding:0 16px;font-size:14px}
+.ai-row .q{font-weight:600;font-size:13.5px}
+.ai-row .a{color:var(--taupe-d);font-size:12.5px;margin-top:3px;display:-webkit-box;-webkit-line-clamp:2;-webkit-box-orient:vertical;overflow:hidden;max-width:620px}
+.lg-k{display:grid;grid-template-columns:repeat(5,minmax(0,1fr));gap:10px;margin-bottom:16px}
+.lg-k .stat b{font-size:32px}.lg-k .stat.tot{background:var(--ink);color:#fff;border-color:var(--ink)}.lg-k .stat.tot span,.lg-k .stat.tot small{color:rgba(255,255,255,.75)}
+.lg-who{display:flex;align-items:center;gap:8px;font-size:12.5px}
+.lg-who i{width:28px;height:28px;border-radius:50%;display:grid;place-items:center;font-style:normal;font-size:11px;font-weight:600;color:#fff;flex:none}
+.lg-qa .q{font-weight:600;font-size:14px}
+.lg-qa details{margin-top:6px}
+.lg-qa summary{list-style:none;cursor:pointer;color:var(--taupe-d);font-size:13px;line-height:1.55;max-width:680px}
+.lg-qa summary::-webkit-details-marker{display:none}
+.lg-qa details:not([open]) summary .full{display:-webkit-box;-webkit-line-clamp:2;-webkit-box-orient:vertical;overflow:hidden}
+.lg-qa summary .mr{display:inline-block;margin-top:4px;font-size:12px;color:var(--ink);text-decoration:underline}
+.lg-qa details[open] summary .mr{display:none}
+.lg-qa .full{white-space:pre-wrap}
+.lg-danger{display:flex;align-items:center;justify-content:space-between;gap:16px;flex-wrap:wrap;margin-top:24px;padding:16px 20px;border:1px solid #F0C9CF;background:#FDF5F6;border-radius:16px}
+.lg-danger b{display:block;font-size:14px}.lg-danger small{color:var(--taupe-d)}
+.lg-danger form{display:flex;align-items:center;gap:12px;flex-wrap:wrap}
+.lg-danger label{font-size:12.5px;color:var(--taupe-d);display:flex;gap:6px;align-items:center}
+@media (max-width:900px){.lg-k{grid-template-columns:1fr 1fr}}
+.ai-row .acts{display:flex;gap:6px;flex-wrap:wrap;justify-content:flex-end}
+.ai-row .acts form{display:inline}
+.pill.todo{background:#FFF1CC;color:#7a5a00}.pill.err{background:#FBE3E3;color:#9b2c2c}.pill.done{background:#E3F3E5;color:#2F7F38}.pill.click{background:#E2F1FA;color:#1f6a93}
+.ai-help{font-size:13px;color:var(--taupe-d);line-height:1.6}
+.ai-help ol{margin:8px 0 0 18px}
+.ai-help li+li{margin-top:6px}
+.chips{display:flex;flex-wrap:wrap;gap:4px;margin-top:4px}
+@media (max-width:1100px){.ai-k{grid-template-columns:repeat(2,minmax(0,1fr))}.ai-2,.ai-hero{grid-template-columns:1fr}.ai-prov{grid-template-columns:1fr}}
+</style>
+
+<div class="ph-h"><div><h1><%= T('Yapay zeka asistanı', 'AI assistant') %></h1><p><%= T('Claude veya ChatGPT ile çalışır; ziyaretçi hangi dilde yazarsa o dilde cevap verir. Tüm sohbetler kaydedilir, buradan izleyip asistanı öğretebilirsiniz.', 'Runs on Claude or ChatGPT and answers in the language the visitor writes in. Every conversation is logged so you can follow and teach it here.') %></p></div>
+  <div class="acts">
+    <span class="pill <%= cfg.ready ? 'done' : 'err' %>" style="align-self:center">● <%= cfg.ready ? T('Sitede yayında', 'Live') : !cfg.enabled ? T('Kapalı', 'Off') : T('API anahtarı eksik', 'API key missing') %></span>
+    <a class="b" href="/admin/c/ai_knowledge/new">＋ <%= T('Bilgi öğret', 'Teach something') %></a><% if (A.isAdmin) { %><a class="b d" href="/admin/settings/ai"><%= T('Ayarlar', 'Settings') %></a><% } %></div></div>
+
+<nav class="ai-tabs"><% tabs.forEach(([k, l]) => { %><a href="<%= turl(k) %>" class="<%= tab === k ? 'on' : '' %>"><%= l %><% if (k === 'messages' && todo) { %><span class="bd"><%= todo %> <%= T('öğretilecek', 'to teach') %></span><% } %></a><% }) %></nav>
+
+<% if (tab === 'overview' || tab === 'chats') { %>
+<div class="ai-bar">
+  <div class="seg"><% [7, 30, 90].forEach(d => { %><a href="<%= turl(tab, { r: d === 30 ? '' : d }) %>" class="<%= R === d ? 'on' : '' %>"><%= T('Son ' + d + ' gün', 'Last ' + d + ' days') %></a><% }) %></div>
+  <a class="b" href="/admin/ai/export.xlsx?r=<%= R %>">⬇ <%= T('Kayıtları Excel indir', 'Download logs (Excel)') %></a>
+</div>
+<% } %>
+
+<% if (tab === 'overview') {
+  const days = []; const dm = Object.fromEntries(daily.map(r => [String(r.d).slice(0, 10), r]));
+  for (let i = R - 1; i >= 0; i--) { const t = new Date(Date.now() - i * 864e5); const key = t.getFullYear() + '-' + String(t.getMonth() + 1).padStart(2, '0') + '-' + String(t.getDate()).padStart(2, '0'); const r = dm[key] || {}; days.push({ key, a: +r.a || 0, u: +r.u || 0 }); }
+  const dmax = Math.max(4, ...days.map(d => d.a + d.u)); const nice = Math.ceil(dmax / 4) * 4;
+  const W = 1000, H = 220, PL = 34, PB = 26, PT = 8, cw = (W - PL) / days.length, bw = Math.max(3, Math.min(26, cw - (R > 30 ? 2 : 6)));
+  const y = v => PT + (H - PT - PB) * (1 - v / nice);
+  const hm = Object.fromEntries(hours.map(r => [+r.h, +r.n])); const hmax = Math.max(1, ...Object.values(hm));
+  const q = +kp.q || 0, dq = prev.q ? Math.round((q - prev.q) * 100 / prev.q) : null;
+  const rated = (+kp.up || 0) + (+kp.down || 0);
+  const cost = cfg.cost_in || cfg.cost_out ? ((+kp.tin || 0) * cfg.cost_in + (+kp.tout || 0) * cfg.cost_out) / 1e6 : null;
+  const lmax = Math.max(1, ...langs.map(l => +l.n)); const pmax = Math.max(1, ...pages.map(l => +l.n));
+  const amax = Math.max(1, ...acts.map(a => a.sug));
+%>
+<div class="ai-k">
+  <a class="stat" href="<%= turl('messages') %>" style="--k:#3A9FD6"><b><%= n(q) %><% if (dq !== null) { %><span class="dl <%= dq >= 0 ? 'up' : 'dn' %>"><%= dq >= 0 ? '▲' : '▼' %> %<%= Math.abs(dq) %></span><% } %></b><span><%= T('Soru', 'Questions') %></span><small><%= T('Önceki dönem', 'Previous period') %>: <%= n(prev.q) %></small></a>
+  <a class="stat" href="<%= turl('chats') %>" style="--k:#3A9FD6"><b><%= n(kp.s) %></b><span><%= T('Sohbet', 'Conversations') %></span><small><%= n(kp.v) %> <%= T('farklı ziyaretçi', 'unique visitors') %> · ⌀ <%= kp.s ? (q / kp.s).toFixed(1) : 0 %> <%= T('soru/sohbet', 'q/chat') %></small></a>
+  <a class="stat" href="<%= turl('messages', { f: 'todo' }) %>" style="--k:#E0A100"><b>%<%= pct(kp.ans, q) %></b><span><%= T('Cevaplanma oranı', 'Answer rate') %></span><small><%= n(kp.unk) %> <%= T('cevaplanamadı', 'not answered') %> · <%= n(kp.errs) %> <%= T('hata', 'errors') %></small></a>
+  <a class="stat" href="<%= turl('messages', { f: 'bad' }) %>" style="--k:#40A54A"><b><%= rated ? '%' + pct(kp.up, rated) : '—' %></b><span><%= T('Memnuniyet', 'Satisfaction') %></span><small>👍 <%= n(kp.up) %> · 👎 <%= n(kp.down) %> · <%= pct(rated, q) %>% <%= T('puanladı', 'rated') %></small></a>
+  <a class="stat" href="<%= turl('messages', { f: 'clicked' }) %>" style="--k:#D9465C"><b><%= n(kp.apply) %></b><span><%= T('Başvuru butonuna tıklama', 'Clicks on “Apply”') %></span><small><%= n(kp.visit) %> <%= T('ziyaret', 'visit') %> · <%= n(kp.clicks) %> <%= T('toplam buton tıklaması', 'button clicks in total') %></small></a>
+  <div class="stat" style="--k:#8E7CC3"><b><%= kp.ms ? (kp.ms / 1000).toFixed(1) + 's' : '—' %></b><span><%= T('Ortalama cevap süresi', 'Average reply time') %></span><small><%= pct(kp.mob, q) %>% <%= T('mobilden', 'from mobile') %></small></div>
+  <a class="stat" href="<%= turl('chats', { wa: 1 }) %>" style="--k:#25D366"><b><%= n(wa.people) %></b><span><%= T("WhatsApp'a geçen kişi", 'People who moved to WhatsApp') %></span><small><%= n(wa.clicks) %> <%= T('tıklama', 'clicks') %> · %<%= pct(wa.people, kp.s) %> <%= T('sohbetin', 'of chats') %></small></a>
+  <% if (A.isAdmin) { %><a class="stat" href="/admin/settings/ai" style="--k:#7D7062"><% } else { %><div class="stat" style="--k:#7D7062"><% } %><b><%= cost === null ? '—' : '$' + cost.toFixed(cost < 10 ? 2 : 0) %></b><span><%= T('Tahmini maliyet', 'Estimated cost') %></span><small><%= n(Math.round(((+kp.tin || 0) + (+kp.tout || 0)) / 1000)) %>k token<%= cost === null ? ' · ' + T('fiyatı ayarlardan girin', 'set prices in settings') : '' %></small><%- A.isAdmin ? '</a>' : '</div>' %>
+</div>
+
+<div class="ai-c" style="margin-bottom:16px">
+  <h3><%= T('Günlük sorular', 'Questions per day') %><small><%= T('Son ' + R + ' gün', 'Last ' + R + ' days') %></small></h3>
+  <div class="lg"><span><i style="background:#3A9FD6"></i><%= T('Cevaplandı', 'Answered') %></span><span><i style="background:#E0A100"></i><%= T('Cevaplanamadı / hata', 'Not answered / error') %></span></div>
+  <div class="ch"><svg viewBox="0 0 <%= W %> <%= H %>" role="img" aria-label="<%= T('Günlük soru sayısı', 'Questions per day') %>">
+    <% [0, .25, .5, .75, 1].forEach(f => { const v = nice * f; %><line class="gl" x1="<%= PL %>" x2="<%= W %>" y1="<%= y(v) %>" y2="<%= y(v) %>"/><text x="<%= PL - 8 %>" y="<%= y(v) + 4 %>" text-anchor="end"><%= v %></text><% }) %>
+    <% days.forEach((d, i) => { const x = PL + i * cw + (cw - bw) / 2; const ya = y(d.a), yu = y(d.a + d.u); const lbl = d.key.slice(8, 10) + '.' + d.key.slice(5, 7); %>
+      <g class="col" data-tip="<b><%= lbl %></b><br><%= T('Cevaplandı', 'Answered') %>: <%= d.a %><br><%= T('Cevaplanamadı', 'Not answered') %>: <%= d.u %>">
+        <rect class="hit" x="<%= PL + i * cw %>" y="<%= PT %>" width="<%= cw %>" height="<%= H - PT - PB %>"/>
+        <% if (d.a) { %><rect x="<%= x %>" y="<%= ya %>" width="<%= bw %>" height="<%= Math.max(0, y(0) - ya) %>" rx="<%= d.u ? 0 : Math.min(4, bw / 2) %>" fill="#3A9FD6"/><% } %>
+        <% if (d.u) { %><rect x="<%= x %>" y="<%= yu %>" width="<%= bw %>" height="<%= Math.max(0, ya - yu - (d.a ? 2 : 0)) %>" rx="<%= Math.min(3, bw / 2) %>" fill="#E0A100"/><% } %>
+      </g>
+      <% if (i % Math.ceil(days.length / 10) === 0 || i === days.length - 1) { %><text x="<%= PL + i * cw + cw / 2 %>" y="<%= H - 6 %>" text-anchor="middle"><%= lbl %></text><% } %>
+    <% }) %>
+    <line x1="<%= PL %>" x2="<%= W %>" y1="<%= y(0) %>" y2="<%= y(0) %>" stroke="#D9CFC3"/>
+  </svg></div>
+</div>
+
+<div class="ai-c wa-c" style="margin-bottom:16px">
+  <h3><span><span class="wa-dot"></span>WhatsApp <%= T('canlı görüşme', 'live chat') %></span><small><% if (!waOn) { %><%= T('Kapalı — numarayı', 'Off — add the number in') %> <% if (A.isAdmin) { %><a class="lnk" href="/admin/settings/ai"><%= T('yapay zeka ayarlarından', 'AI settings') %></a><% } else { %><%= T('yapay zeka ayarlarından', 'AI settings') %><% } %> <%= T('girin', '') %><% } else { %><a class="lnk" href="<%= turl('chats', { wa: 1 }) %>"><%= T('Tüm WhatsApp sohbetleri →', 'All WhatsApp conversations →') %></a><% } %></small></h3>
+  <div class="sub"><%= T("Asistandan WhatsApp'a geçip ekibinizle canlı yazışmak isteyen ziyaretçiler. (Butona tıklayanları sayar; WhatsApp'ta mesajı gönderip göndermediklerini site göremez.)", 'Visitors who chose to continue live on WhatsApp. (Counts button clicks — the site cannot see whether the message was actually sent.)') %></div>
+  <div class="wa-g">
+    <div class="wa-k">
+      <div><b><%= n(wa.people) %></b><span><%= T('kişi', 'people') %></span></div>
+      <div><b><%= n(wa.clicks) %></b><span><%= T('tıklama', 'clicks') %></span></div>
+      <div><b>%<%= pct(wa.people, kp.s) %></b><span><%= T('sohbetlerin', 'of chats') %></span></div>
+      <div class="wa-src"><span><%= T('Cevap altındaki buton', 'Under an answer') %> <b><%= n(wa.answer) %></b></span><span><%= T('Canlı görüşme satırı', 'Live chat row') %> <b><%= n(wa.live) %></b></span><span><%= T('Araçlar kutusu', 'Tools box') %> <b><%= n(wa.tools) %></b></span><span><%= T('Mobil', 'Mobile') %> <b>%<%= pct(wa.mob, wa.clicks) %></b></span></div>
+      <% if (waLangs.length) { %><div class="chips"><% waLangs.forEach(l => { %><span class="pill"><%= LN[l.lang] || l.lang || '—' %> · <%= l.n %></span><% }) %></div><% } %>
+    </div>
+    <div>
+      <% if (!waList.length) { %><div class="muted" style="padding:10px 0"><%= T("Bu dönemde WhatsApp'a geçen olmadı.", 'Nobody moved to WhatsApp in this period.') %></div><% } %>
+      <div class="tq"><% waList.forEach(w => { %><% if (+w.msgs) { %><a href="/admin/ai/s/<%= encodeURIComponent(w.session) %>"><% } else { %><div class="it"><% } %><span class="no wa-n">✓</span><span class="qq" dir="auto"><%= w.q || T('(soru sormadan WhatsApp\'a geçti)', '(went to WhatsApp before asking)') %> <span class="muted">· <%= LN[w.lang] || w.lang %> · <%= w.src === 'mobile' ? T('Mobil', 'Mobile') : T('Masaüstü', 'Desktop') %></span></span><span class="c"><%= String(w.at).slice(5, 16).replace('-', '.') %><%= +w.clicks > 1 ? ' · ' + w.clicks + '×' : '' %></span><%- +w.msgs ? '</a>' : '</div>' %><% }) %></div>
+    </div>
+  </div>
+</div>
+
+<div class="ai-2">
+  <div class="ai-c"><h3><%= T('Ziyaretçilerin dilleri', 'Visitor languages') %><small><%= langs.length %> <%= T('dil', 'languages') %></small></h3><div class="sub"><%= T('Asistan her soruyu sorulduğu dilde cevaplar.', 'Every question is answered in the language it was asked in.') %></div>
+    <% if (!langs.length) { %><div class="muted"><%= T('Henüz veri yok.', 'No data yet.') %></div><% } %>
+    <div class="hb"><% langs.forEach(l => { %><a class="r" href="<%= turl('messages', { lang: l.lang }) %>"><span><%= LN[l.lang] || l.lang %></span><span class="t"><i style="width:<%= l.n * 100 / lmax %>%"></i></span><span class="v"><%= n(l.n) %> · <%= pct(l.n, q) %>%</span></a><% }) %></div>
+  </div>
+  <div class="ai-c"><h3><%= T('Saatlere göre yoğunluk', 'Busiest hours') %><small><%= T('Sunucu saati', 'Server time') %></small></h3><div class="sub"><%= T('Velilerin en çok soru sorduğu saatler.', 'When parents ask most.') %></div>
+    <div class="ch"><svg viewBox="0 0 480 150" role="img" aria-label="<%= T('Saatlere göre soru', 'Questions by hour') %>">
+      <% for (let h = 0; h < 24; h++) { const v = hm[h] || 0; const bh = v / hmax * 112; const x = 4 + h * 19.8; %>
+        <g class="col" data-tip="<b><%= String(h).padStart(2, '0') %>:00–<%= String(h).padStart(2, '0') %>:59</b><br><%= v %> <%= T('soru', 'questions') %>"><rect class="hit" x="<%= x - 2 %>" y="0" width="19.8" height="124"/><rect x="<%= x %>" y="<%= 120 - bh %>" width="15" height="<%= Math.max(v ? 2 : 0, bh) %>" rx="<%= v ? 3 : 0 %>" fill="#3A9FD6"/></g>
+        <% if (h % 3 === 0) { %><text x="<%= x + 7.5 %>" y="142" text-anchor="middle"><%= String(h).padStart(2, '0') %></text><% } %>
+      <% } %>
+      <line x1="0" x2="480" y1="120.5" y2="120.5" stroke="#D9CFC3"/>
+    </svg></div>
+  </div>
+</div>
+
+<div class="ai-2">
+  <div class="ai-c"><h3><%= T('En çok sorulanlar', 'Most asked') %><small><a class="lnk" href="<%= turl('messages') %>"><%= T('Tümü →', 'All →') %></a></small></h3><div class="sub"><%= T('Sık sorulan soruları sitede daha görünür yapmayı düşünün.', 'Consider making frequent questions more visible on the site.') %></div>
+    <% if (!top.length) { %><div class="muted"><%= T('Henüz veri yok.', 'No data yet.') %></div><% } %>
+    <div class="tq"><% top.forEach((t, i) => { %><a href="<%= turl('messages', { q: t.q.slice(0, 60) }) %>"><span class="no"><%= i + 1 %></span><span class="qq" dir="auto"><%= t.q %></span><span class="c"><%= t.n %>×<%= +t.unk ? ' · ⚠' : '' %></span></a><% }) %></div>
+  </div>
+  <div class="ai-c"><h3><%= T('Öğretilmeyi bekleyenler', 'Waiting to be taught') %><small><a class="lnk" href="<%= turl('messages', { f: 'todo' }) %>"><%= todo %> <%= T('soru →', 'questions →') %></a></small></h3><div class="sub"><%= T('Asistanın cevaplayamadığı sorular. “Öğret”e basın, doğru bilgiyi yazın.', 'Questions it could not answer. Press “Teach” and write the right information.') %></div>
+    <% if (!unanswered.length) { %><div class="muted">✓ <%= T('Bekleyen soru yok.', 'Nothing waiting.') %></div><% } %>
+    <div class="tq"><% unanswered.forEach(u => { %><div class="it"><span class="no">?</span><span class="qq" dir="auto" title="<%= u.q %>"><%= u.q %> <span class="muted">· <%= LN[u.lang] || u.lang %></span></span><a class="b sm" href="/admin/ai/chats/<%= u.id %>/teach" style="border-top:0;padding:0 12px;display:inline-flex">✎ <%= T('Öğret', 'Teach') %></a></div><% }) %></div>
+  </div>
+</div>
+
+<div class="ai-2">
+  <div class="ai-c fn"><h3><%= T('Asistandan yönlendirmeler', 'Where the assistant sends people') %></h3><div class="sub"><%= T('Cevabın altında gösterilen butonlar ve kaç kişinin tıkladığı.', 'Buttons shown under answers and how many people clicked them.') %></div>
+    <div class="lg"><span><i style="background:#9CCDEB"></i><%= T('Gösterildi', 'Shown') %></span><span><i style="background:#3A9FD6"></i><%= T('Tıklandı', 'Clicked') %></span></div>
+    <% acts.forEach(a => { %><div class="r" data-tip="<b><%= ACTL[a.a] %></b><br><%= T('Gösterildi', 'Shown') %>: <%= a.sug %><br><%= T('Tıklandı', 'Clicked') %>: <%= a.clk %>"><span><%= ACTL[a.a] %></span><span class="tt"><i style="width:<%= a.sug * 100 / amax %>%"></i><b style="width:<%= a.clk * 100 / amax %>%"></b></span><span class="v"><%= a.clk %> / <%= a.sug %> · %<%= pct(a.clk, a.sug) %></span></div><% }) %>
+  </div>
+  <div class="ai-c mini">
+    <div><h3><%= T('Hangi sayfalarda soruluyor', 'Pages where people ask') %></h3>
+      <% if (!pages.length) { %><div class="muted"><%= T('Henüz veri yok.', 'No data yet.') %></div><% } %>
+      <div class="hb" style="margin-top:10px"><% pages.forEach(p => { %><div class="r"><span title="<%= p.page %>"><%= p.page %></span><span class="t"><i style="width:<%= p.n * 100 / pmax %>%"></i></span><span class="v"><%= n(p.n) %></span></div><% }) %></div></div>
+    <div><h3><%= T('Cihaz', 'Device') %></h3>
+      <div class="split"><i style="flex:<%= Math.max(0, q - (+kp.mob || 0)) %>;background:#3A9FD6"></i><i style="flex:<%= +kp.mob || 0 %>;background:#E0A100"></i></div>
+      <div class="split-l"><span>■ <%= T('Masaüstü', 'Desktop') %> <%= n(q - (+kp.mob || 0)) %> (%<%= pct(q - (+kp.mob || 0), q) %>)</span><span>■ <%= T('Mobil', 'Mobile') %> <%= n(kp.mob) %> (%<%= pct(kp.mob, q) %>)</span></div></div>
+    <div><h3><%= T('Sağlayıcı', 'Provider') %></h3>
+      <div class="split-l" style="margin-top:8px;flex-wrap:wrap;gap:8px"><% prov.forEach(p => { %><span class="pill"><%= p.provider === 'openai' ? 'ChatGPT' : 'Claude' %> · <%= n(p.n) %><%= +p.e ? ' · ' + p.e + ' ' + T('hata', 'err') : '' %></span><% }) %><% if (!prov.length) { %><span class="muted">—</span><% } %></div></div>
+  </div>
+</div>
+<% } %>
+
+<% if (tab === 'chats') { %>
+<div class="toolbar"><div class="seg"><a href="<%= turl('chats', { q }) %>" class="<%= !wf ? 'on' : '' %>"><%= T('Tümü', 'All') %></a><a href="<%= turl('chats', { q, wa: 1 }) %>" class="<%= wf ? 'on' : '' %>"><span class="wa-dot"></span><%= T("WhatsApp'a geçenler", 'Moved to WhatsApp') %></a></div><form method="get" style="display:contents"><input type="hidden" name="tab" value="chats"><% if (wf) { %><input type="hidden" name="wa" value="1"><% } %><% if (R !== 30) { %><input type="hidden" name="r" value="<%= R %>"><% } %><input class="search" type="search" name="q" value="<%= q %>" placeholder="<%= T('Sohbetlerde ara', 'Search conversations') %>"></form></div>
+<div class="tbl-wrap">
+<% if (!rows.length) { %><div class="empty"><%= cfg.log ? T('Bu dönemde sohbet yok.', 'No conversations in this period.') : T('Sohbet kaydı ayarlardan kapalı.', 'Logging is off in settings.') %></div><% } else { %>
+<table class="tbl resp">
+  <thead><tr><th><%= T('Sohbet', 'Conversation') %></th><th><%= T('Dil', 'Language') %></th><th><%= T('Cihaz / sayfa', 'Device / page') %></th><th><%= T('Sonuç', 'Outcome') %></th><th><%= T('Zaman', 'Time') %></th></tr></thead>
+  <tbody>
+  <% rows.forEach(r => { %>
+    <tr class="rowlink ai-row" data-href="/admin/ai/s/<%= encodeURIComponent(r.session) %>">
+      <td><div class="q" dir="auto"><%= r.first %></div><div class="muted"><%= r.n %> <%= T('mesaj', 'messages') %></div></td>
+      <td><%= String(r.langs || '').split(',').map(l => LN[l] || l).join(', ') %></td>
+      <td><%= dev(r.src) %><div class="muted"><%= String(r.page || '').split('?')[0] %></div></td>
+      <td><div class="chips"><% if (+r.wa) { %><span class="pill wa">WhatsApp<%= +r.wa > 1 ? ' · ' + r.wa + '×' : '' %></span><% } %><% if (r.clicked) { String(r.clicked).split(',').filter((v, i, a) => v && v !== 'whatsapp' && a.indexOf(v) === i).forEach(c => { %><span class="pill click">→ <%= ACTL[c] || c %></span><% }) } %><% if (+r.unk) { %><span class="pill todo"><%= r.unk %> <%= T('cevapsız', 'unanswered') %></span><% } %><% if (+r.errs) { %><span class="pill err"><%= r.errs %> <%= T('hata', 'error') %></span><% } %><% if (+r.up) { %><span class="pill done">👍 <%= r.up %></span><% } %><% if (+r.down) { %><span class="pill err">👎 <%= r.down %></span><% } %></div></td>
+      <td class="muted"><%= String(r.start).slice(0, 16) %></td>
+    </tr>
+  <% }) %>
+  </tbody>
+</table>
+<% } %>
+</div>
+<% if (page > 1 || more) { %><div class="pager"><% if (page > 1) { %><a class="b sm" href="<%= turl('chats', { p: page - 1, q, wa: wf ? 1 : '' }) %>">←</a><% } %><span><%= page %></span><% if (more) { %><a class="b sm" href="<%= turl('chats', { p: page + 1, q, wa: wf ? 1 : '' }) %>">→</a><% } %></div><% } %>
+<% } %>
+
+<% if (tab === 'messages') { const mq = o => turl('messages', Object.assign({ f, q, lang }, o));
+  const who = h => { const k = String(h || '').slice(0, 4).toUpperCase() || '—'; const c = ['#53B8EA', '#C9A100', '#8A1531', '#40A54A', '#7D7062'][parseInt(String(h || '0').slice(0, 2), 16) % 5 || 0]; return { k, c }; };
+  const pg = p => { const s = String(p || '').split('?')[0]; return !s || s === '/' ? T('Ana sayfa', 'Home') : s; }; %>
+<% if (A.query && A.query.cleared) { %><div class="flash ok" style="margin-bottom:14px"><%= T('Tüm yapay zeka kayıtları silindi.', 'All AI logs were deleted.') %></div><% } %>
+<div class="lg-k">
+  <div class="stat tot"><b><%= n(LS.total) %></b><span><%= T('Toplam arama', 'Total searches') %></span><small><%= LS.first ? T('İlk kayıt ', 'Since ') + String(LS.first).slice(0, 10) : '' %></small></div>
+  <div class="stat"><b><%= n(LS.today) %></b><span><%= T('Bugün', 'Today') %></span></div>
+  <div class="stat"><b><%= n(LS.week) %></b><span><%= T('Son 7 gün', 'Last 7 days') %></span><small><%= n(LS.month) %> <%= T('son 30 gün', 'last 30 days') %></small></div>
+  <div class="stat"><b><%= n(LS.people) %></b><span><%= T('Farklı ziyaretçi', 'Unique visitors') %></span><small><%= n(LS.chats) %> <%= T('sohbet', 'conversations') %></small></div>
+  <div class="stat"><b><%= pct(LS.ans, LS.total) %>%</b><span><%= T('Cevaplanan', 'Answered') %></span><small><%= n(LS.ans) %> / <%= n(LS.total) %></small></div>
+</div>
+<div class="toolbar">
+  <div class="seg"><% [['all', T('Tümü', 'All')], ['todo', T('Öğretilecek', 'To teach') + (todo ? ' · ' + todo : '')], ['bad', '👎'], ['good', '👍'], ['clicked', T('Butona tıklanan', 'Clicked a button')], ['errors', T('Hatalar', 'Errors')]].forEach(([k, l]) => { %><a href="<%= mq({ f: k, p: '' }) %>" class="<%= f === k ? 'on' : '' %>"><%= l %></a><% }) %></div>
+  <form method="get" style="display:contents"><input type="hidden" name="tab" value="messages"><% if (f !== 'all') { %><input type="hidden" name="f" value="<%= f %>"><% } %>
+    <select name="lang" onchange="this.form.submit()" style="height:42px;border:1px solid var(--stone);border-radius:30px;padding:0 14px;background:var(--white)"><option value=""><%= T('Tüm diller', 'All languages') %></option><% langs.forEach(l => { %><option value="<%= l.lang %>" <%= lang === l.lang ? 'selected' : '' %>><%= LN[l.lang] || l.lang %> (<%= l.n %>)</option><% }) %></select>
+    <input class="search" type="search" name="q" value="<%= q %>" placeholder="<%= T('Sorularda ara', 'Search questions') %>"></form>
+  <a class="b sm" style="margin-left:auto" href="/admin/ai/export.xlsx?r=3650">⬇ <%= T('Excel indir', 'Download Excel') %></a>
+</div>
+<div class="tbl-wrap">
+<% if (!rows.length) { %><div class="empty"><%= T('Kayıt yok.', 'Nothing here.') %></div><% } else { %>
+<table class="tbl resp">
+  <% if (found !== null) { %><caption style="text-align:left;padding:10px 14px;font-size:13px;color:var(--taupe-d)"><%= n(found) %> <%= T('kayıt bulundu', 'results') %></caption><% } %>
+  <thead><tr><th><%= T('Kim', 'Who') %></th><th><%= T('Arama ve yanıt', 'Search & answer') %></th><th><%= T('Durum', 'Status') %></th><th><%= T('Zaman', 'Time') %></th><th></th></tr></thead>
+  <tbody>
+  <% rows.forEach(r => { %>
+    <tr class="ai-row"><% const w = who(r.ip_hash); %>
+      <td><div class="lg-who"><i style="background:<%= w.c %>"><%= w.k.slice(0, 2) %></i><span><b style="font-weight:500"><%= T('Ziyaretçi', 'Visitor') %> #<%= w.k %></b><div class="muted"><%= dev(r.source) %> · <%= LN[r.lang] || r.lang || '—' %></div><div class="muted" title="<%= r.page %>"><%= pg(r.page) %></div></span></div></td>
+      <td class="lg-qa"><div class="q" dir="auto"><%= r.q %></div><details><summary dir="auto"><span class="full"><%= r.ok ? r.a : (r.error || '') %></span><span class="mr"><%= T('Yanıtın tamamı', 'Full answer') %></span></summary></details></td>
+      <td><%- statusPill(r) %>
+        <div class="muted" style="margin-top:4px"><%= r.rating === 1 ? '👍' : r.rating === -1 ? '👎' : '' %></div>
+        <% if (r.clicked) { %><div class="chips"><% r.clicked.split(',').forEach(c => { %><span class="pill click">→ <%= ACTL[c] || c %></span><% }) %></div><% } %></td>
+      <td class="muted"><%= String(r.created_at).slice(0, 16) %><div><a class="lnk" href="/admin/ai/s/<%= encodeURIComponent(r.session) %>"><%= T('sohbeti aç', 'open chat') %></a></div></td>
+      <td><div class="acts"><a class="b sm" href="/admin/ai/chats/<%= r.id %>/teach">✎ <%= T('Öğret', 'Teach') %></a>
+        <% if (r.unknown && !r.taught) { %><form method="post" action="/admin/ai/chats/<%= r.id %>/done"><input type="hidden" name="_csrf" value="<%= A.csrf %>"><button class="b sm" title="<%= T('Gerek yok', 'Not needed') %>">✓</button></form><% } %>
+        <form method="post" action="/admin/ai/chats/<%= r.id %>/delete"><input type="hidden" name="_csrf" value="<%= A.csrf %>"><button class="b sm ic dl" title="<%= T('Sil', 'Delete') %>">✕</button></form></div></td>
+    </tr>
+  <% }) %>
+  </tbody>
+</table>
+<% } %>
+</div>
+<% if (page > 1 || more) { %><div class="pager"><% if (page > 1) { %><a class="b sm" href="<%= mq({ p: page - 1 }) %>">←</a><% } %><span><%= page %></span><% if (more) { %><a class="b sm" href="<%= mq({ p: page + 1 }) %>">→</a><% } %></div><% } %>
+<% if (A.isAdmin) { %><div class="lg-danger"><div><b><%= T('Tüm konuşmaları sil', 'Delete all conversations') %></b><small><%= T('Toplam ', 'All ') %><%= n(LS.total) %> <%= T('kayıt kalıcı olarak silinir, geri alınamaz. Önce Excel olarak indirmenizi öneririz.', 'records are deleted permanently. We suggest downloading the Excel first.') %></small></div>
+  <form method="post" action="/admin/ai/clear" data-confirm="<%= T('Tüm yapay zeka konuşmaları kalıcı olarak silinsin mi? Bu işlem geri alınamaz.', 'Delete all AI conversations permanently? This cannot be undone.') %>"><input type="hidden" name="_csrf" value="<%= A.csrf %>">
+    <label><input type="checkbox" name="events" value="1" checked> <%= T('WhatsApp / buton tıklama sayılarını da sil', 'Also delete WhatsApp / button click counts') %></label>
+    <button class="b dl"><%= T('Tümünü sil', 'Delete all') %></button></form></div><% } %>
+<% } %>
+
+<% if (tab === 'test') { %>
+<div class="ai-hero">
+  <div class="card">
+    <div class="ai-st"><span class="orb"><svg viewBox="0 0 24 24" fill="currentColor"><path d="M12 3l1.8 4.6L18.5 9l-4.7 1.6L12 15l-1.8-4.4L5.5 9l4.7-1.4z"/></svg></span>
+      <div><h3><%= cfg.name %></h3>
+        <% if (cfg.ready) { %><div class="ai-ok">● <%= T('Sitede yayında', 'Live on the website') %></div><% } else if (!cfg.enabled) { %><div class="ai-no">● <%= T('Kapalı — ayarlardan açabilirsiniz', 'Off — turn it on in settings') %></div><% } else { %><div class="ai-no">● <%= T('API anahtarı eksik — asistan sitede görünmüyor', 'API key missing — the assistant is hidden on the site') %></div><% } %>
+        <div class="muted" style="margin-top:6px"><%= T('Öğretilen bilgi', 'Taught entries') %>: <b><%= k.taught || 0 %></b> · <%= T('Bilgi boyutu', 'Knowledge size') %>: <%= n(Math.round((k.chars || 0) / 1000)) %>k <%= T('karakter', 'chars') %> · <%= T('Kayıt saklama', 'Logs kept') %>: <%= cfg.retention %> <%= T('gün', 'days') %><% if (A.isAdmin) { %> · <a class="lnk" href="/admin/ai/knowledge.txt" target="_blank"><%= T('Asistanın gördüğü metin ↗', 'What the assistant sees ↗') %></a><% } %></div></div></div>
+    <div class="ai-prov">
+      <div class="<%= cfg.provider === 'anthropic' ? 'main' : '' %>"><b>Claude (Anthropic) <%= cfg.provider === 'anthropic' ? '· ' + T('ana', 'main') : (cfg.fallback ? '· ' + T('yedek', 'backup') : '') %></b><small><%= cfg.anthropic ? '🔑 ' + T('anahtar kayıtlı', 'key saved') : '— ' + T('anahtar yok', 'no key') %> · <%= cfg.anthropic_model %></small><% if (A.isAdmin && cfg.anthropic) { %><button class="b sm" type="button" data-ping="anthropic"><%= T('Bağlantıyı test et', 'Test connection') %></button><% } %><div class="muted" data-pr="anthropic" style="margin-top:6px;font-size:12px"></div></div>
+      <div class="<%= cfg.provider === 'openai' ? 'main' : '' %>"><b>ChatGPT (OpenAI) <%= cfg.provider === 'openai' ? '· ' + T('ana', 'main') : (cfg.fallback ? '· ' + T('yedek', 'backup') : '') %></b><small><%= cfg.openai ? '🔑 ' + T('anahtar kayıtlı', 'key saved') : '— ' + T('anahtar yok', 'no key') %> · <%= cfg.openai_model %></small><% if (A.isAdmin && cfg.openai) { %><button class="b sm" type="button" data-ping="openai"><%= T('Bağlantıyı test et', 'Test connection') %></button><% } %><div class="muted" data-pr="openai" style="margin-top:6px;font-size:12px"></div></div>
+    </div>
+    <div class="ai-help" style="margin-top:18px"><b><%= T('Asistanı nasıl öğretirim?', 'How do I teach the assistant?') %></b><ol>
+      <li><%= T('Asistan sitedeki tüm içeriği (kademeler, SSS, etkinlikler, haberler, Öğrenci Yaşamı) otomatik bilir.', 'It already knows all website content (levels, FAQ, events, news, Student Life).') %></li>
+      <li><%= T('Sitede olmayan ya da farklı söylenmesini istediğiniz bilgileri “Öğretilen bilgiler”e ekleyin — site içeriğinden önceliklidir.', 'Add anything missing — or to be said differently — to “Taught knowledge”; it takes priority.') %></li>
+      <li><%= T('“Tüm mesajlar → Öğretilecek” asistanın cevaplayamadığı soruları gösterir. “Öğret”e basın, doğru bilgiyi yazın.', '“All messages → To teach” lists questions it could not answer. Press “Teach” and write the answer.') %></li>
+      <li><%= T('Türkçe ya da İngilizce öğretmeniz yeterli: asistan her dilde cevap verir.', 'Teaching in Turkish or English is enough — it answers in every language.') %></li>
+    </ol></div>
+  </div>
+  <div class="card ai-test"><h3><%= T('Deneme konsolu', 'Test console') %></h3>
+    <div class="ai-log" id="aiLog"><div class="ai-help"><%= T('Asistanı burada deneyin — sitede kapalı olsa bile çalışır. Türkçe, Rusça, Almanca… istediğiniz dilde sorun; aynı dilde cevap verir.', 'Try it here — it works even while it is off on the site. Ask in any language and it replies in the same language.') %></div></div>
+    <form class="ai-in" id="aiF"><input id="aiQ" placeholder="<%= T('Örn: Okul servisi var mı?', 'E.g. Is there a school bus?') %>" autocomplete="off"><button class="b d"><%= T('Sor', 'Ask') %></button><button class="b" type="button" id="aiR" title="<%= T('Sıfırla', 'Reset') %>">↺</button></form>
+  </div>
+</div>
+<% } %>
+
+<div class="tip" id="tip"></div>
+<script>
+(function(){
+const tip=document.getElementById('tip');
+document.querySelectorAll('[data-tip]').forEach(el=>{el.addEventListener('mousemove',e=>{tip.innerHTML=el.getAttribute('data-tip');tip.classList.add('on');const w=tip.offsetWidth;tip.style.left=Math.min(innerWidth-w-8,e.clientX+14)+'px';tip.style.top=(e.clientY-tip.offsetHeight-12)+'px'});el.addEventListener('mouseleave',()=>tip.classList.remove('on'))});
+const H={'content-type':'application/json','x-csrf-token':'<%= A.csrf %>'};
+document.querySelectorAll('[data-ping]').forEach(b=>b.onclick=async()=>{const p=b.dataset.ping,o=document.querySelector('[data-pr="'+p+'"]');o.textContent='…';b.disabled=true;
+  try{const r=await(await fetch('/admin/ai/ping',{method:'POST',headers:H,body:JSON.stringify({provider:p})})).json();o.innerHTML=r.ok?'<span class="ai-ok">✓ OK · '+(r.model||'')+' · '+r.ms+' ms</span>':'<span class="ai-no">✕ '+String(r.error||'').replace(/</g,'&lt;')+'</span>'}catch(e){o.textContent='✕ '+e.message}b.disabled=false});
+const log=document.getElementById('aiLog'),inp=document.getElementById('aiQ');if(!log)return;let msgs=[];
+const esc=s=>String(s).replace(/[&<>"']/g,c=>({'&':'&amp;','<':'&lt;','>':'&gt;','"':'&quot;',"'":'&#39;'}[c]));
+const add=(cls,html)=>{const d=document.createElement('div');d.className=cls;d.setAttribute('dir','auto');d.innerHTML=html;log.appendChild(d);log.scrollTop=log.scrollHeight;return d};
+const LN=<%- JSON.stringify(LN) %>;
+document.getElementById('aiF').onsubmit=async e=>{e.preventDefault();const q=inp.value.trim();if(!q)return;inp.value='';const h=log.querySelector('.ai-help');if(h)h.remove();
+  add('u',esc(q));msgs.push({role:'user',content:q});const w=add('a','…');
+  try{const r=await(await fetch('/admin/ai/test',{method:'POST',headers:H,body:JSON.stringify({messages:msgs})})).json();
+    if(r.ok){msgs.push({role:'assistant',content:r.answer});w.innerHTML=esc(r.answer).replace(/\*\*([^*]+)\*\*/g,'<b>$1</b>')+'<div class="m">'+(LN[r.lang]||r.lang||'')+' · '+(r.provider==='openai'?'ChatGPT':'Claude')+' · '+esc(r.model||'')+' · '+r.ms+' ms'+(r.actions&&r.actions.length?' · '+r.actions.join(', '):'')+(r.unknown?' · <b style="color:#7a5a00"><%= T('bilinmiyor — öğretin', 'unknown — teach it') %></b>':'')+(r.id?' · <a class="lnk" href="/admin/ai/chats/'+r.id+'/teach">✎</a>':'')+'</div>'}
+    else{msgs.pop();w.className='a e';w.textContent='✕ '+(r.error||'error')}}catch(err){msgs.pop();w.className='a e';w.textContent='✕ '+err.message}};
+document.getElementById('aiR').onclick=()=>{msgs=[];log.innerHTML=''};
+})();
+</script>
+<%- include('_bottom') %>

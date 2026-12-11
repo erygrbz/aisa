@@ -1,0 +1,113 @@
+<%
+  const T = (tr, en) => A.L({ tr, en });
+  const SL = s => s[A.lang] || s.en;
+  const SM = Object.fromEntries(STATUS.map(s => [s.k, s]));
+  const qs = o => { const p = Object.assign({}, f, { p: '' }, o); return '?' + Object.entries(p).filter(([k, v]) => v).map(([k, v]) => k + '=' + encodeURIComponent(v)).join('&'); };
+  const n = v => Number(v || 0).toLocaleString('tr-TR');
+  const tot = Object.values(byStatus).reduce((a, b) => a + b, 0);
+  const active = tot - (byStatus.cancelled || 0);
+  const fmtD = d => { const m = String(d || '').match(/^(\d{4})-(\d{2})-(\d{2})$/); return m ? `${m[3]}.${m[2]}.${m[1]}` : (d || '—'); };
+  const dmax = Math.max(1, ...daily.map(d => +d.n));
+  const filtered = f.d || f.st || f.s;
+  const waLink = r => { const d = String(r.whatsapp || r.phone || '').replace(/\D/g, '').replace(/^0(?=5)/, '90'); return d.length >= 10 ? 'https://wa.me/' + d : ''; };
+%>
+<%- include('_top', { pageTitle: T('Open Day kayıtları', 'Open Day registrations'), crumbs: [['Open Day'], [T('Kayıtlar', 'Registrations')]] }) %>
+<style>
+.od-head{display:flex;justify-content:space-between;align-items:flex-start;gap:16px;flex-wrap:wrap;margin-bottom:16px}
+.od-ev{display:flex;align-items:center;gap:16px;background:var(--ink);color:#fff;border-radius:18px;padding:14px 20px 14px 14px}
+.od-ev .dd{background:#fff;color:var(--ink);border-radius:12px;width:58px;text-align:center;padding:6px 0;font-family:var(--serif);line-height:1}
+.od-ev .dd b{display:block;font-weight:400;font-size:28px}.od-ev .dd small{font-size:11px;text-transform:uppercase;letter-spacing:.1em;color:var(--taupe-d)}
+.od-ev .tx b{display:block;font-weight:500}.od-ev .tx small{opacity:.75;font-size:12.5px}
+.od-ev .pill{font-size:11px;border-radius:20px;padding:4px 10px;margin-left:6px;background:#40A54A}.od-ev .pill.off{background:#8A1531}
+.od-acts{display:flex;gap:8px;flex-wrap:wrap}
+.od-kpi{display:grid;grid-template-columns:repeat(4,minmax(0,1fr));gap:12px;margin-bottom:16px}
+.od-spark{display:flex;align-items:flex-end;gap:2px;height:30px;margin-top:10px}
+.od-spark i{flex:1;background:var(--ilk);border-radius:2px 2px 0 0;min-height:2px}
+.od-st{display:grid;grid-template-columns:repeat(5,minmax(0,1fr));gap:8px;margin-bottom:16px}
+.od-st a{border:1px solid var(--stone);border-radius:14px;padding:10px 12px;display:block;background:var(--white)}
+.od-st a:hover,.od-st a.on{border-color:var(--ink)}
+.od-st a.on{box-shadow:inset 0 0 0 1px var(--ink)}
+.od-st b{display:block;font-family:var(--serif);font-weight:300;font-size:28px;line-height:1.1}
+.od-st span{display:flex;align-items:center;gap:6px;font-size:12px;color:var(--taupe-d)}
+.od-st span::before{content:"";width:8px;height:8px;border-radius:50%;background:var(--k)}
+.od-lv{display:flex;gap:8px;flex-wrap:wrap;margin-top:8px}
+.od-lv span{font-size:12px;border-radius:20px;padding:4px 10px;background:var(--sand)}
+.od-f{display:flex;gap:8px;flex-wrap:wrap;align-items:center;margin-bottom:16px}
+.od-f input,.od-f select{height:42px;border:1px solid var(--stone);border-radius:30px;padding:0 16px;background:var(--white);outline:0}
+.od-f input[type=search]{flex:1;min-width:220px;max-width:340px}
+.od-sel{appearance:none;-webkit-appearance:none;border:0;border-radius:20px;padding:6px 26px 6px 12px;font-size:12.5px;font-weight:500;background:color-mix(in srgb,var(--k) 20%,#fff) url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' width='10' height='6'%3E%3Cpath d='M1 1l4 4 4-4' fill='none' stroke='%2326211D' stroke-width='1.4'/%3E%3C/svg%3E") no-repeat right 10px center;cursor:pointer}
+.od-note{width:100%;min-width:160px;border:1px dashed var(--stone);border-radius:10px;padding:6px 8px;font:inherit;font-size:12.5px;background:transparent;resize:vertical}
+.od-note:focus{border-style:solid;border-color:var(--ink);outline:0;background:#fff}
+.od-ic{display:inline-flex;gap:6px;margin-top:4px}
+.od-ic a{font-size:11.5px;border:1px solid var(--stone);border-radius:14px;padding:2px 8px}
+.od-ic a.w{border-color:#25D366;color:#1a8f47}
+.od-x{color:var(--taupe);font-size:13px;padding:4px 8px;border-radius:8px}
+.od-x:hover{background:#FDF1F1;color:#8A1531}
+@media (max-width:900px){.od-kpi{grid-template-columns:1fr 1fr}.od-st{grid-template-columns:repeat(3,1fr)}}
+</style>
+
+<div class="od-head">
+  <div class="od-ev">
+    <% if (when.ok) { %><span class="dd"><b><%= when.dd %></b><small><%= when.month.slice(0, 3) %></small></span><% } %>
+    <span class="tx"><b><%= T('Güncel Open Day', 'Current Open Day') %><span class="pill <%= open ? '' : 'off' %>"><%= open ? T('Kayıt açık', 'Registration open') : T('Kayıt kapalı', 'Registration closed') %></span></b><small><%= when.date || '—' %> · <%= when.time %></small></span>
+  </div>
+  <div class="od-acts">
+    <a class="b" href="/open-day" target="_blank"><%= T('Sayfayı aç', 'Open the page') %> ↗</a>
+    <% if (A.can('page:open-day')) { %><a class="b" href="/admin/pages/open-day"><%= T('Tarih ve metinleri düzenle', 'Edit date & texts') %></a><% } %>
+    <% if (A.can('openday_export')) { %><a class="b d" href="/admin/openday/export.xlsx<%= qs({}) === '?' ? '' : qs({}) %>">⬇ <%= T('Excel indir', 'Download Excel') %></a><% } %>
+  </div>
+</div>
+
+<div class="od-kpi">
+  <div class="stat" style="--k:var(--oo)"><b><%= n(active) %></b><span><%= T('Kayıt', 'Registrations') %> · <%= fmtD(evd) %></span>
+    <div class="od-spark" title="<%= T('Günlük kayıt', 'Daily registrations') %>"><% daily.forEach(d => { %><i style="height:<%= Math.max(7, d.n / dmax * 100) %>%" title="<%= String(d.d).slice(0, 10) %> · <%= d.n %>"></i><% }) %></div></div>
+  <div class="stat" style="--k:var(--ilk)"><b><%= n(byStatus.confirmed) %></b><span><%= T('Teyit edildi', 'Confirmed') %></span><small><%= n(byStatus.new) %> <%= T('henüz aranmadı', 'not called yet') %></small></div>
+  <div class="stat" style="--k:var(--lise)"><b><%= n(byStatus.attended) %></b><span><%= T('Katıldı', 'Attended') %></span><small><%= active ? Math.round((byStatus.attended || 0) * 100 / active) : 0 %>% · <%= n(byStatus.noshow) %> <%= T('gelmedi', 'no-show') %></small></div>
+  <div class="stat" style="--k:var(--orta)"><b><%= n(byLevel.length) %></b><span><%= T('Kademe', 'Levels') %></span><div class="od-lv"><% byLevel.forEach(l => { %><span><%= l.level || '—' %> · <%= l.n %></span><% }) %></div></div>
+</div>
+
+<div class="od-st"><% STATUS.forEach(s => { %><a href="<%= qs({ st: f.st === s.k ? '' : s.k, d: evd }) %>" class="<%= f.st === s.k ? 'on' : '' %>" style="--k:<%= s.c %>"><b><%= n(byStatus[s.k]) %></b><span><%= SL(s) %></span></a><% }) %></div>
+
+<form class="od-f" method="get">
+  <% if (f.st) { %><input type="hidden" name="st" value="<%= f.st %>"><% } %>
+  <input type="search" name="s" value="<%= f.s %>" placeholder="<%= T('Veli, çocuk, telefon, e-posta, kayıt no…', 'Parent, child, phone, e-mail, reference…') %>">
+  <select name="d" onchange="this.form.submit()"><option value=""><%= T('Tüm Open Day tarihleri', 'All Open Day dates') %></option><% dates.forEach(x => { %><option value="<%= x.d %>" <%= f.d === x.d ? 'selected' : '' %>><%= fmtD(x.d) %> · <%= x.n %></option><% }) %></select>
+  <button class="b d"><%= T('Filtrele', 'Filter') %></button>
+  <% if (filtered) { %><a class="b" href="/admin/openday"><%= T('Temizle', 'Clear') %></a><% } %>
+</form>
+
+<div class="tbl-wrap">
+<% if (!rows.length) { %><div class="empty"><%= filtered ? T('Bu filtreye uyan kayıt yok.', 'No registrations match.') : T('Henüz Open Day kaydı yok. Form /open-day sayfasında.', 'No Open Day registrations yet. The form is at /open-day.') %></div><% } else { %>
+<table class="tbl resp">
+  <thead><tr><th><%= T('Veli', 'Parent') %></th><th><%= T('Çocuk', 'Child') %></th><th><%= T('Durum', 'Status') %></th><th><%= T('Not', 'Note') %></th><th><%= T('Kayıt', 'Registered') %></th><% if (A.isAdmin) { %><th></th><% } %></tr></thead>
+  <tbody>
+  <% rows.forEach(r => { const s = SM[r.status] || STATUS[0]; const wl = waLink(r); %>
+    <tr data-id="<%= r.id %>">
+      <td><b style="font-weight:500"><%= r.parent_name %></b><div class="muted"><a href="tel:<%= String(r.phone).replace(/[^\d+]/g, '') %>"><%= r.phone %></a> · <a href="mailto:<%= r.email %>"><%= r.email %></a></div>
+        <div class="od-ic"><% if (wl) { %><a class="w" href="<%= wl %>" target="_blank" rel="noopener">WhatsApp<%= r.whatsapp && r.whatsapp !== r.phone ? ' · ' + r.whatsapp : '' %></a><% } %></div></td>
+      <td><%= r.child_name %><div class="muted"><%= r.child_age != null ? r.child_age + ' ' + T('yaş', 'yrs') : '' %> · <%= r.grade %><% if (r.level) { %> · <%= r.level %><% } %></div></td>
+      <td><select class="od-sel" data-id="<%= r.id %>" style="--k:<%= s.c %>" aria-label="<%= T('Durum', 'Status') %>"><% STATUS.forEach(x => { %><option value="<%= x.k %>" <%= x.k === r.status ? 'selected' : '' %>><%= SL(x) %></option><% }) %></select></td>
+      <td><textarea class="od-note" data-id="<%= r.id %>" rows="1" placeholder="<%= T('Not ekle…', 'Add a note…') %>"><%= r.note || '' %></textarea></td>
+      <td class="muted"><%= String(r.created_at).slice(0, 16) %><div><%= r.ref %> · <%= fmtD(r.event_date) %></div></td>
+      <% if (A.isAdmin) { %><td><button type="button" class="od-x" data-del="<%= r.id %>" title="<%= T('Sil', 'Delete') %>">✕</button></td><% } %>
+    </tr>
+  <% }) %>
+  </tbody>
+</table>
+<% } %>
+</div>
+<% if (pages > 1) { %><div class="pager"><% if (page > 1) { %><a class="b sm" href="<%= qs({ p: page - 1 }) %>">← <%= A.t('previous') %></a><% } %><span><%= page %> / <%= pages %> · <%= n(total) %></span><% if (page < pages) { %><a class="b sm" href="<%= qs({ p: page + 1 }) %>"><%= A.t('next') %> →</a><% } %></div><% } %>
+<script>
+(function(){
+var C={<%- STATUS.map(s => JSON.stringify(s.k) + ':' + JSON.stringify(s.c)).join(',') %>};
+var post=function(u,b){return fetch(u,{method:'POST',headers:{'content-type':'application/json','accept':'application/json','x-csrf-token':'<%= A.csrf %>'},body:JSON.stringify(b||{})}).then(function(r){return r.json()})};
+var toast=function(m,e){if(window.ADMIN&&ADMIN.toast)ADMIN.toast(m,e)};
+document.querySelectorAll('.od-sel').forEach(function(s){s.addEventListener('change',function(){s.style.setProperty('--k',C[s.value]);s.disabled=true;
+  post('/admin/openday/'+s.dataset.id+'/status',{status:s.value}).then(function(r){s.disabled=false;toast(r.ok?'<%= T('Durum güncellendi', 'Status updated') %>':'Error',!r.ok)}).catch(function(){s.disabled=false})});});
+document.querySelectorAll('.od-note').forEach(function(t){var v=t.value;t.addEventListener('blur',function(){if(t.value===v)return;v=t.value;
+  post('/admin/openday/'+t.dataset.id+'/note',{note:t.value}).then(function(r){toast(r.ok?'<%= T('Not kaydedildi', 'Note saved') %>':'Error',!r.ok)})});});
+document.querySelectorAll('[data-del]').forEach(function(b){b.addEventListener('click',function(){if(!confirm('<%= T('Bu kaydı silmek istediğinize emin misiniz?', 'Delete this registration?') %>'))return;
+  post('/admin/openday/'+b.dataset.del+'/delete').then(function(r){if(r.ok){var tr=b.closest('tr');tr.parentNode.removeChild(tr);toast('<%= T('Silindi', 'Deleted') %>')}})});});
+})();
+</script>
+<%- include('_bottom') %>

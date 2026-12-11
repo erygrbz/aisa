@@ -1,0 +1,35 @@
+<%- include('../partials/top') %>
+<% const PO = P.portal || {}, T = P.tiles || {}; %>
+<main class="demo on" id="d1">
+  <section class="h1p"><div class="wrap">
+    <nav class="bc"><a href="/">Home</a><i>/</i><span><%= plain(title) %></span></nav>
+    <div class="g"><h1 id="greet">Hello,<br><em><%= P.hero.greeting_name %></em></h1><div class="date" id="today" data-day="<%= P.hero.school_day %>"></div></div>
+    <div class="tiles" id="tiles">
+      <div class="tile big"><small><%= PO.eyebrow %></small><h4><%- em(PO.title) %></h4><p><%= PO.text %></p>
+        <% if (PO.url) { %><div class="login" style="display:block"><a class="btn" href="<%= url(PO.url) %>" target="_blank" rel="noopener" style="display:inline-flex"><%= PO.button || 'Open the parent portal →' %></a></div><% } %>
+        <% if (PO.ios || PO.android) { %><div class="apps"><% if (PO.ios) { %><a href="<%= url(PO.ios) %>" target="_blank" rel="noopener"><span>iOS app</span></a><% } %><% if (PO.android) { %><a href="<%= url(PO.android) %>" target="_blank" rel="noopener"><span>Android app</span></a><% } %></div><% } %></div>
+      <a href="#lunch1" class="tile lunchT" style="--k:var(--c-lise)"><span class="ic" style="background:rgba(255,255,255,.2)" data-icon="food"></span><small><%= T.lunch %></small><ul id="tLunch"></ul><span class="go">Full menu →</span></a>
+      <a href="/events" class="tile ev" id="tEv"><small><%= T.event %></small><b class="d"></b><h4></h4><p></p></a>
+      <a href="#bus" class="tile bus"><span class="ic" style="--k:var(--c-oo)" data-icon="bus"></span><small><%= T.bus %></small><span class="st"><i></i><%= T.bus_status %></span><span class="go">Routes &amp; times →</span></a>
+      <a href="#forms" class="tile"><span class="ic" style="--k:var(--c-orta)" data-icon="doc"></span><small><%= T.forms %></small><h4><%= T.forms_title %></h4><span class="go">Download →</span></a>
+    </div>
+  </div></section>
+  <section class="sec lunch" id="lunch1"><div class="wrap">
+    <div style="display:flex;justify-content:space-between;align-items:flex-end;gap:20px;flex-wrap:wrap"><div><span class="eyebrow"><%= P.lunch.eyebrow %></span><h2 class="h2" style="margin-top:12px"><%- em(P.lunch.title) %></h2></div><div class="days" data-days></div></div>
+    <div class="menu" data-menu></div>
+  </div></section>
+  <section class="sec" style="background:var(--white)" id="bus"><div class="wrap">
+    <div style="display:flex;justify-content:space-between;align-items:flex-end;gap:20px;flex-wrap:wrap;margin-bottom:30px"><div><span class="eyebrow"><%= P.bus.eyebrow %></span><h2 class="h2" style="margin-top:12px"><%- em(P.bus.title) %></h2></div><select data-route aria-label="Choose route"></select></div>
+    <div class="bus" data-bus></div>
+  </div></section>
+  <section class="sec" id="forms"><div class="wrap">
+    <span class="eyebrow"><%= P.forms.eyebrow %></span><h2 class="h2" style="margin:12px 0 30px"><%- em(P.forms.title) %></h2>
+    <div class="forms" data-forms></div>
+  </div></section>
+  <% const AS = P.assoc || {}; %>
+  <section class="sec" style="padding-top:0"><div class="wrap"><div class="assoc">
+    <div style="position:relative"><span class="eyebrow"><%= AS.eyebrow %></span><h3><%- em(AS.title) %></h3><p><%= AS.text %></p><div class="act"><% if ((AS.btn1 || {}).label) { %><a href="<%= url(AS.btn1.url) %>" class="btn w"><%= AS.btn1.label %></a><% } %><% if ((AS.btn2 || {}).label) { %><a href="<%= url(AS.btn2.url) %>" class="btn o"><%= AS.btn2.label %></a><% } %></div></div>
+    <ul><% (AS.items || []).forEach(i => { %><li><b><%= i.when %></b><%= i.text %></li><% }) %></ul>
+  </div></div></section>
+</main>
+<%- include('../partials/bottom') %>

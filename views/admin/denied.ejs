@@ -1,0 +1,9 @@
+<% const T = (tr, en) => A.L({ tr, en }); %>
+<%- include('_top', { pageTitle: T('Yetkiniz yok', 'No access'), crumbs: [[T('Yetkiniz yok', 'No access')]] }) %>
+<div class="card" style="max-width:620px;margin:40px auto;text-align:center;padding:44px 32px">
+  <div style="width:64px;height:64px;border-radius:50%;background:var(--sand);display:grid;place-items:center;margin:0 auto 18px;font-size:26px">🔒</div>
+  <h1 style="font-family:var(--serif);font-weight:300;font-size:32px;margin-bottom:10px"><%= T('Bu bölüme erişim yetkiniz yok', 'You do not have access to this area') %></h1>
+  <p class="muted" style="margin-bottom:22px"><%= T('Erişim gerekiyorsa sitenin yöneticisinden yetki isteyin.', 'Ask a site administrator for access if you need it.') %></p>
+  <a class="b d" href="/admin"><%= T('Panele dön', 'Back to the dashboard') %></a>
+</div>
+<%- include('_bottom') %>

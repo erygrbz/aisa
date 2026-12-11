@@ -1,0 +1,54 @@
+<%- include('../partials/top') %>
+<%
+  const AR = P.article || {}, CT = P.cta || {}, LB = P.labels || {};
+  const share = encodeURIComponent(pageUrl);
+  const au = String(p.author || '').split(',');
+  const auName = au[0].trim(), auRole = au.slice(1).join(',').trim();
+  const ini = auName.split(/\s+/).filter(Boolean).slice(0, 2).map(w => w[0]).join('').toUpperCase() || 'A';
+  const k = color(p.category);
+  const ph = (q, cls) => q.image ? `<span class="${cls}"><img src="${esc(url(q.image))}" alt="" loading="lazy"></span>` : `<span class="${cls} ph" style="--k:${color(q.category)}"></span>`;
+%>
+<main class="blg">
+<div class="rp" aria-hidden="true"><i id="rp"></i></div>
+  <article class="b-art" style="--k:<%= k %>">
+    <header class="bhero">
+      <div class="bw">
+        <nav class="crumbs" aria-label="Breadcrumb"><a href="/blog"><%= AR.back || 'Blog' %></a><% if (p.category) { %><span>›</span><a href="/blog?topic=<%= topicSlug(p.category) %>"><%= p.category %></a><% } %></nav>
+        <h1><%= p.title %></h1>
+        <div class="bmeta">
+          <% if (auName) { %><span class="by"><i class="av"><%= ini %></i><span><b><%= auName %></b><%= auRole %></span></span><% } %>
+          <span class="dt"><%= fmtDate(p.date) %> · <%= x.minutes %> <%= LB.min || 'min' %> read</span>
+          <% if (p.reviewed && AR.reviewed) { %><span class="pill">✓ <%= AR.reviewed %></span><% } %>
+        </div>
+      </div>
+    </header>
+    <% if (p.image) { %><div class="bw"><figure class="bcover"><img src="<%= url(p.image) %>" alt="<%= p.title %>"></figure></div><% } %>
+    <div class="bw bgrid">
+      <div class="bbody">
+        <% if (x.takeaways.length) { %><div class="kt"><p class="kth"><%= AR.summary_title || 'In short' %></p><ul><% x.takeaways.forEach(t => { %><li><span><%- t %></span></li><% }) %></ul></div><% } %>
+        <div class="rich"><%- x.html %></div>
+        <% if (x.faq.length) { %>
+        <section class="afaq" id="faq"><h2><%= x.faqTitle || 'Frequently asked questions' %></h2>
+          <% x.faq.forEach((f, i) => { %><details<%= i === 0 ? ' open' : '' %>><summary><%= f.q %></summary><div class="rich"><%- f.a %></div></details><% }) %>
+        </section>
+        <% } %>
+        <% if (CT.title) { %><div class="bl-cta"><div><% if (CT.eyebrow) { %><p class="cte"><%= CT.eyebrow %></p><% } %><h3><%- em(CT.title) %></h3><% if (CT.text) { %><p><%= CT.text %></p><% } %></div><% if (CT.button) { %><a class="btn-y" href="<%= url(CT.url || '/admissions') %>"><%= CT.button %> →</a><% } %></div><% } %>
+        <div class="shr"><span><%= AR.share || 'Share' %></span>
+          <a href="https://wa.me/?text=<%= encodeURIComponent(p.title + ' ' + pageUrl) %>" target="_blank" rel="noopener">WhatsApp</a>
+          <a href="https://www.facebook.com/sharer/sharer.php?u=<%= share %>" target="_blank" rel="noopener">Facebook</a>
+          <a href="https://www.linkedin.com/sharing/share-offsite/?url=<%= share %>" target="_blank" rel="noopener">LinkedIn</a>
+          <a href="#" data-copy="<%= pageUrl %>">Copy link</a></div>
+      </div>
+      <aside class="toc">
+        <% if (x.toc.length > 1) { %><p><%= AR.toc_title || 'On this page' %></p><ol id="toc"><% x.toc.forEach(t => { %><li><a href="#<%= t.id %>"><%= t.title %></a></li><% }) %><% if (x.faq.length) { %><li><a href="#faq"><%= x.faqTitle || 'FAQ' %></a></li><% } %></ol><% } %>
+        <% if (wa && AR.ask_title) { %><div class="tcta"><b><%= AR.ask_title %></b><span><%= AR.ask_text %></span><a class="btn-w" href="https://wa.me/<%= wa %>?text=<%= encodeURIComponent('Hello AISA! I read “' + p.title + '” and I have a question.') %>" target="_blank" rel="noopener"><%= AR.ask_btn || 'WhatsApp' %> →</a></div><% } %>
+      </aside>
+    </div>
+  </article>
+  <% if (related.length) { %>
+  <section class="rel"><div class="bw"><h2 class="h2"><%- em(AR.related_title || 'Keep *reading*') %></h2>
+    <div class="rg"><% related.forEach(q => { %><a class="rc" href="/blog/<%= q._slug %>"><%- ph(q, 'im') %><% if (q.category) { %><span class="ct" style="--k:<%= color(q.category) %>"><%= q.category %></span><% } %><h3><%= q.title %></h3><small><%= q.minutes %> <%= LB.min || 'min' %> read</small></a><% }) %></div>
+  </div></section>
+  <% } %>
+</main>
+<%- include('../partials/bottom') %>

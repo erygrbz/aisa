@@ -1,0 +1,36 @@
+<%- include('_top', { pageTitle: r.ref, crumbs: [[A.t('inbox'), '/admin/inbox?type=' + r.type], [r.ref]] }) %>
+<%
+  const { t } = A;
+  const LABELS = {
+    tr: { level: 'Kademe', grade: 'Sınıf / yaş', student: 'Öğrenci', dob: 'Doğum tarihi', school: 'Mevcut okul', parent: 'Veli', relation: 'Yakınlık', phone: 'Telefon', email: 'E-posta', visit: 'Ziyaret tercihi', heard: 'Bizi nereden duydu', source: 'Form', coordinator: 'Sorumlu', name: 'Ad Soyad', topic: 'Konu', message: 'Mesaj', position: 'Pozisyon', note: 'Not / ön yazı' },
+    en: { level: 'Level', grade: 'Grade / age', student: 'Student', dob: 'Date of birth', school: 'Current school', parent: 'Parent', relation: 'Relationship', phone: 'Phone', email: 'E-mail', visit: 'Visit preference', heard: 'Heard about us', source: 'Form', coordinator: 'Coordinator', name: 'Name', topic: 'Topic', message: 'Message', position: 'Position', note: 'Note / cover letter' },
+  }[A.lang];
+  const tel = String(r.phone || '').replace(/[^\d+]/g, '');
+%>
+<div class="ph-h"><div><span class="pill" style="margin-bottom:10px"><%= t('type_' + r.type) %></span><h1><%= r.name || r.email %></h1><p><%= r.subject %></p></div>
+  <div class="acts"><a class="b" href="/admin/inbox?type=<%= r.type %>">← <%= t('back') %></a></div></div>
+<% if (A.query.saved) { %><div class="flash ok"><%= t('saved') %></div><% } %>
+<div class="sub-g">
+  <div class="card"><h3><%= t('details') %></h3>
+    <dl class="kv">
+      <dt><%= t('reference') %></dt><dd><b><%= r.ref %></b></dd>
+      <dt><%= t('received') %></dt><dd><%= String(r.created_at).slice(0, 16) %></dd>
+      <% Object.entries(d).filter(([k, v]) => v !== '' && v != null).forEach(([k, v]) => { %><dt><%= LABELS[k] || k %></dt><dd><%= k === 'dob' ? fmtDate(v) : v %></dd><% }) %>
+      <% if (r.file) { %><dt>CV</dt><dd><a class="b sm" href="/admin/inbox/<%= r.id %>/file">⬇ <%= t('download_cv') %> · <%= r.file_name %></a></dd><% } %>
+    </dl>
+  </div>
+  <div style="display:grid;gap:16px">
+    <div class="card">
+      <% if (r.email) { %><a class="b d" style="width:100%;margin-bottom:8px" href="mailto:<%= r.email %>?subject=<%= encodeURIComponent('AISA · ' + r.ref) %>">✉ <%= t('reply_mail') %></a><% } %>
+      <% if (tel) { %><a class="b" style="width:100%" href="tel:<%= tel %>">☎ <%= t('call') %> · <%= r.phone %></a><% } %>
+    </div>
+    <form class="card" method="post" action="/admin/inbox/<%= r.id %>">
+      <input type="hidden" name="_csrf" value="<%= A.csrf %>">
+      <div class="fl" style="margin-bottom:12px"><label for="st"><%= t('status') %></label><select id="st" name="status"><% SUB_STATUS.forEach(s => { %><option value="<%= s %>" <%= r.status === s ? 'selected' : '' %>><%= t('st_' + s) %></option><% }) %></select></div>
+      <div class="fl" style="margin-bottom:12px"><label for="nt"><%= t('internal_note') %></label><textarea id="nt" name="note" rows="5"><%= r.note || '' %></textarea></div>
+      <button class="b d" style="width:100%"><%= t('save') %></button>
+    </form>
+    <form method="post" action="/admin/inbox/<%= r.id %>/delete" data-confirm="<%= t('confirm_delete') %>"><input type="hidden" name="_csrf" value="<%= A.csrf %>"><button class="b dl" style="width:100%"><%= t('delete') %></button></form>
+  </div>
+</div>
+<%- include('_bottom') %>
